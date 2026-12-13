@@ -166,41 +166,45 @@ export function drawFish(ctx, fish, x, y, len, dir = 1, wiggle = 0, shadow = fal
 }
 
 
-// The Moon Eel is not a fish with a tail stuck on: one long ribbon of a
-// body, head barely wider than the rest, a fin fold running along the
-// back and melting into the pointed tail tip. The spine undulates.
+// The Moon Eel: a thick body in a clear S-curve, a rounded head with
+// a short snout and mouth, the eye set inside the head, and a tail
+// that simply tapers away — no separate tail fin.
 function drawEel(ctx, fish, len, wiggle, shadow, alpha) {
   const body = shadow ? '#0a2e3a' : fish.colors[0];
   const deep = shadow ? '#082632' : fish.colors[1];
   const belly = shadow ? '#0d3542' : fish.belly;
-  const seg = 26;
+  const seg = 30;
   const spine = [];
   for (let i = 0; i <= seg; i++) {
     const t = i / seg;                       // 0 tail tip .. 1 snout
-    const x = -len * 0.62 + t * len * 1.24;
-    const wave = Math.sin(wiggle * 1.6 - t * 5.2) * len * 0.055 * (1.15 - t);
-    // Half-thickness: hair-thin at the tail, swelling gently to the head.
-    const thick = len * (0.012 + 0.085 * Math.pow(t, 1.6)) * (t > 0.92 ? 1 - (t - 0.92) * 4 : 1);
+    const x = -len * 0.6 + t * len * 1.2;
+    // A proper S: the spine swings one way at the tail, back through
+    // the middle, and settles level at the head.
+    const wave = Math.sin(wiggle * 1.6 - t * 4.6) * len * 0.075 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.72);
+    // Half-thickness: needle tail, thick mid-body, a head bulge, then
+    // a rounded snout closing the outline.
+    let thick;
+    if (t < 0.55) thick = len * (0.008 + 0.085 * Math.pow(t / 0.55, 1.35));
+    else if (t < 0.86) thick = len * (0.093 + 0.012 * Math.sin((t - 0.55) / 0.31 * Math.PI));
+    else thick = len * 0.105 * Math.sqrt(Math.max(0.02, 1 - Math.pow((t - 0.86) / 0.14, 2) * 0.92));
     spine.push({ x, y: wave, thick });
   }
   const outline = (grow) => {
     ctx.beginPath();
     spine.forEach((p, i) => {
-      const y = p.y - p.thick - grow * (0.4 + p.thick);
+      const y = p.y - p.thick - grow * (0.35 + p.thick);
       if (i === 0) ctx.moveTo(p.x, y); else ctx.lineTo(p.x, y);
     });
     [...spine].reverse().forEach((p) => ctx.lineTo(p.x, p.y + p.thick + grow * 0.3 * p.thick));
     ctx.closePath();
   };
-  // Fin fold: a translucent fringe hugging the back, tallest mid-body,
-  // running unbroken into the tail tip — no separate tail fin at all.
+  // Fin fold along the back, melting into the tapering tail.
   ctx.fillStyle = deep;
-  ctx.globalAlpha = alpha * 0.55;
-  outline(0.85);
+  ctx.globalAlpha = alpha * 0.5;
+  outline(0.7);
   ctx.fill();
   ctx.globalAlpha = alpha;
-  // Body ribbon with a moonlit gradient.
-  const grad = ctx.createLinearGradient(0, -len * 0.12, 0, len * 0.12);
+  const grad = ctx.createLinearGradient(0, -len * 0.14, 0, len * 0.14);
   grad.addColorStop(0, deep);
   grad.addColorStop(0.5, body);
   grad.addColorStop(1, belly);
@@ -208,27 +212,45 @@ function drawEel(ctx, fish, len, wiggle, shadow, alpha) {
   outline(0);
   ctx.fill();
   if (!shadow) {
-    // A pale moon stripe along the flank, following the spine.
-    ctx.strokeStyle = 'rgba(240,244,255,0.75)';
-    ctx.lineWidth = Math.max(1.2, len * 0.016);
+    // Moon stripe following the S of the spine.
+    ctx.strokeStyle = 'rgba(240,244,255,0.7)';
+    ctx.lineWidth = Math.max(1.2, len * 0.015);
     ctx.beginPath();
     spine.forEach((p, i) => {
       if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
     });
     ctx.stroke();
-    // Small pectoral fin behind the gill, eye near the snout.
-    const head = spine[seg - 3];
+    // Rounded head: a soft cheek, a short snout, a mouth line, and
+    // the eye sitting well inside the head outline.
+    const head = spine[seg - 4];
+    const snout = spine[seg];
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.ellipse(head.x, head.y, len * 0.085, head.thick * 0.98, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(20,40,40,0.55)';
+    ctx.lineWidth = Math.max(1.2, len * 0.014);
+    ctx.beginPath();  // mouth, curving back from the snout tip
+    ctx.moveTo(snout.x - len * 0.008, snout.y + snout.thick * 0.25);
+    ctx.quadraticCurveTo(head.x + len * 0.045, head.y + head.thick * 0.42, head.x + len * 0.005, head.y + head.thick * 0.34);
+    ctx.stroke();
+    ctx.beginPath();  // gill curve behind the cheek
+    ctx.arc(head.x - len * 0.045, head.y, head.thick * 0.72, -1.1, 1.1);
+    ctx.stroke();
+    // Small pectoral fin behind the gill.
     ctx.fillStyle = deep;
     ctx.beginPath();
-    ctx.moveTo(head.x, head.y + head.thick * 0.3);
-    ctx.quadraticCurveTo(head.x - len * 0.09, head.y + len * 0.1, head.x - len * 0.13, head.y + head.thick * 0.5);
-    ctx.quadraticCurveTo(head.x - len * 0.05, head.y + head.thick * 0.7, head.x, head.y + head.thick * 0.3);
+    ctx.moveTo(head.x - len * 0.05, head.y + head.thick * 0.25);
+    ctx.quadraticCurveTo(head.x - len * 0.13, head.y + len * 0.11, head.x - len * 0.16, head.y + head.thick * 0.55);
+    ctx.quadraticCurveTo(head.x - len * 0.09, head.y + head.thick * 0.75, head.x - len * 0.05, head.y + head.thick * 0.25);
     ctx.fill();
-    const eye = spine[seg - 1];
+    // Eye inside the head, above the mouth line.
+    const ex = head.x + len * 0.028;
+    const ey = head.y - head.thick * 0.34;
     ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(eye.x, eye.y - eye.thick * 0.35, Math.max(2, len * 0.028), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex, ey, Math.max(2.4, len * 0.03), 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#14242a';
-    ctx.beginPath(); ctx.arc(eye.x + 1, eye.y - eye.thick * 0.35, Math.max(1.2, len * 0.016), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + len * 0.008, ey, Math.max(1.4, len * 0.017), 0, Math.PI * 2); ctx.fill();
   }
 }
 
