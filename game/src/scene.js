@@ -48,13 +48,14 @@ export function drawSky(ctx, g) {
     ctx.beginPath(); ctx.arc(sunX + 9, sunY + 8, 4, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Slow clouds, tinted by the hour: pale puffs high in the sky,
+  // Slow clouds, tinted by the hour: pale puffs below the header
+  // and spot buttons so nothing is hidden behind the UI,
   // round enough that nobody mistakes one for a fish.
   ctx.fillStyle = hour.id === 'night' ? 'rgba(52,66,104,0.55)' : 'rgba(255,248,232,0.62)';
   for (let i = 0; i < 3; i++) {
     const cx = ((i * 470 + g.t * (2.4 + i)) % (W + 320)) - 160;
-    const cy = 30 + i * 22;
-    drawCloud(ctx, cx, cy, 26 + i * 5);
+    const cy = 148 + i * 20;
+    drawCloud(ctx, cx, cy, 22 + i * 4);
   }
   drawHourTouch(ctx, g, hour);
 
@@ -87,26 +88,71 @@ export function drawSky(ctx, g) {
 // row of lit pier posts at Lantern Pier.
 function drawSpotBackdrop(ctx, g, spot, hour) {
   if (spot.id === 'willow') {
-    // Weeping willow leaning over the far shore, strands swaying.
-    const tx = 1130;
-    ctx.strokeStyle = '#4a3a28';
-    ctx.lineWidth = 13;
-    ctx.lineCap = 'round';
+    // Weeping willow on the far shore: a gnarled trunk splitting into
+    // branches, a rounded canopy, and strands hanging from its edge
+    // almost to the water.
+    const tx = 1146;
+    const baseY = SURFACE + 4;
+    const crownX = tx - 66;
+    const crownY = SURFACE - 196;
+    // Trunk, tapered and leaning over the water, roots at the shore.
+    ctx.fillStyle = '#4a3a28';
     ctx.beginPath();
-    ctx.moveTo(tx, SURFACE - 6);
-    ctx.quadraticCurveTo(tx - 14, SURFACE - 120, tx - 58, SURFACE - 168);
-    ctx.stroke();
-    for (let i = 0; i < 26; i++) {
-      const a = -0.4 + i * 0.075;
-      const sx = tx - 58 + Math.sin(a) * 92;
-      const sy = SURFACE - 168 + Math.cos(a) * 26 - 14;
+    ctx.moveTo(tx - 17, baseY);
+    ctx.quadraticCurveTo(tx - 12, SURFACE - 92, crownX + 16, crownY + 42);
+    ctx.lineTo(crownX + 40, crownY + 46);
+    ctx.quadraticCurveTo(tx + 8, SURFACE - 84, tx + 19, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(30,20,12,0.5)';
+    ctx.lineWidth = 2.4;
+    for (const off of [-7, 3, 11]) {
+      ctx.beginPath();
+      ctx.moveTo(tx + off, baseY - 4);
+      ctx.quadraticCurveTo(tx + off - 4, SURFACE - 80, crownX + 26 + off * 0.5, crownY + 48);
+      ctx.stroke();
+    }
+    // Branches reaching out under the canopy.
+    ctx.strokeStyle = '#4a3a28';
+    ctx.lineCap = 'round';
+    for (const [bx, by, w] of [[-96, -6, 7], [-52, -30, 6], [6, -38, 6], [58, -18, 5], [88, 8, 4.5]]) {
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(crownX + 26, crownY + 44);
+      ctx.quadraticCurveTo(crownX + bx * 0.55, crownY + by + 16, crownX + bx, crownY + by);
+      ctx.stroke();
+    }
+    // Canopy: layered round masses of leaves.
+    const leafTones = ['rgba(74,118,70,0.92)', 'rgba(96,140,84,0.92)', 'rgba(116,158,92,0.9)'];
+    const blobs = [[0, -34, 74], [-72, -12, 56], [70, -14, 58], [-34, 8, 52], [36, 6, 54], [0, -6, 62]];
+    blobs.forEach(([bx, by, r], i) => {
+      ctx.fillStyle = leafTones[i % 3];
+      ctx.beginPath();
+      ctx.ellipse(crownX + bx, crownY + by, r, r * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // Hanging strands from the canopy rim, swaying, tips near water.
+    for (let i = 0; i < 34; i++) {
+      const t = i / 33;
+      const sx = crownX - 118 + t * 236;
+      const rim = Math.sin(t * Math.PI);
+      const sy = crownY + 6 + (1 - rim) * 26;
       const sway = Math.sin(g.t * 0.9 + i * 1.3) * 6;
-      ctx.strokeStyle = i % 2 ? 'rgba(96,140,84,0.85)' : 'rgba(74,118,70,0.85)';
-      ctx.lineWidth = 3.4;
+      const drop = 108 + rim * 44 + (i % 4) * 9;
+      ctx.strokeStyle = i % 2 ? 'rgba(110,152,90,0.85)' : 'rgba(84,128,76,0.85)';
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(sx + sway * 0.4 - 8, sy + 74, sx + sway - 16, sy + 138 + (i % 4) * 12);
+      ctx.quadraticCurveTo(sx + sway * 0.35, sy + drop * 0.55, sx + sway, sy + drop);
       ctx.stroke();
+      // Leaf beads along each strand.
+      ctx.fillStyle = 'rgba(126,168,100,0.8)';
+      for (let k = 1; k <= 3; k++) {
+        const ly = sy + drop * k / 3.4;
+        ctx.beginPath();
+        ctx.ellipse(sx + sway * k / 3.4, ly, 3.4, 6, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     // Reed clumps with cattails along the shore.
     for (let i = 0; i < 7; i++) {
