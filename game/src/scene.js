@@ -94,7 +94,7 @@ function drawSpotBackdrop(ctx, g, spot, hour) {
     const tx = 1146;
     const baseY = SURFACE + 4;
     const crownX = tx - 66;
-    const crownY = SURFACE - 148;
+    const crownY = SURFACE - 126;
     // Trunk, tapered and leaning over the water, roots at the shore.
     ctx.fillStyle = '#4a3a28';
     ctx.beginPath();
@@ -224,8 +224,8 @@ function drawSpotBackdrop(ctx, g, spot, hour) {
     ctx.fill();
     // Pines rooted on the cliff steps, trunks planted in the rock.
     ctx.fillStyle = '#33503e';
-    drawPine(ctx, 1236, SURFACE - 162, 62);
-    drawPine(ctx, 1202, SURFACE - 162, 44);
+    drawPine(ctx, 1236, SURFACE - 162, 40);
+    drawPine(ctx, 1202, SURFACE - 162, 30);
     drawPine(ctx, 1006, SURFACE - 56, 38);
   } else {
     // Lantern Pier: a receding row of posts with hanging lanterns,
