@@ -62,7 +62,7 @@ export function drawTopBar(ctx, g) {
   ctx.textAlign = 'left';
   ctx.fillText('Lantern Tide', 18, 38);
 
-  ctx.font = '700 17px Georgia, serif';
+  ctx.font = '700 16px Georgia, serif';
   ctx.fillStyle = '#fff3da';
   const stats = [
     `Coins ${g.coins}`,
@@ -73,7 +73,7 @@ export function drawTopBar(ctx, g) {
   let x = 212;
   for (const s of stats) {
     ctx.fillText(s, x, 37);
-    x += ctx.measureText(s).width + 30;
+    x += ctx.measureText(s).width + 18;
   }
 
   // Hour dial: four named hours, the current one lit.
@@ -113,16 +113,16 @@ export function drawSpotTabs(ctx, g) {
   });
   // Bait + gear readout, right side.
   ctx.fillStyle = 'rgba(8,30,40,0.66)';
-  roundRect(ctx, W - 430, 68, 412, 40, 10);
+  roundRect(ctx, W - 472, 68, 454, 40, 10);
   ctx.fill();
   ctx.fillStyle = '#fff3da';
   ctx.font = '600 15px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText(
     `${g.touch ? 'Tap: bait' : 'Q bait'} · ${baitOf(g).name} ×${g.baitBag[g.baitId] ?? 0}  ·  ${rodOf(g).name}  ·  ${lineOf(g).name}  ·  wind ${g.wind < -0.25 ? '←' : g.wind > 0.25 ? '→' : 'calm'}`,
-    W - 224, 94,
+    W - 245, 94,
   );
-  hits.push({ x: W - 430, y: 68, w: 412, h: 40, action: 'cycle-bait' });
+  hits.push({ x: W - 472, y: 68, w: 454, h: 40, action: 'cycle-bait' });
   ctx.restore();
 }
 
@@ -220,11 +220,11 @@ export function drawFightHud(ctx, g) {
   const surgePulse = h.mood === 'surge' ? 0.82 + Math.sin(g.t * 10) * 0.14 : 0.8;
   ctx.fillStyle = h.mood === 'surge' ? `rgba(96,26,16,${surgePulse})`
     : h.mood === 'rest' ? 'rgba(14,52,34,0.82)' : 'rgba(8,30,40,0.8)';
-  roundRect(ctx, x - 16, y - 14, w + 32, 128, 14);
+  roundRect(ctx, x - 16, y - 14, w + 32, 142, 14);
   ctx.fill();
   ctx.strokeStyle = h.mood === 'surge' ? '#ff7a5c' : h.mood === 'rest' ? '#8fe3a8' : 'rgba(255,243,218,0.35)';
   ctx.lineWidth = 2;
-  roundRect(ctx, x - 16, y - 14, w + 32, 128, 14);
+  roundRect(ctx, x - 16, y - 14, w + 32, 142, 14);
   ctx.stroke();
 
   const moodText = h.mood === 'surge' ? 'SURGE — ease off!'
@@ -245,19 +245,19 @@ export function drawFightHud(ctx, g) {
   ctx.font = '700 13px Georgia, serif';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff3da';
-  ctx.fillText('LINE TENSION — keep it out of the red', x, y + 28);
+  ctx.fillText('LINE TENSION — keep it out of the red', x, y + 42);
   ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  roundRect(ctx, x, y + 34, w, 20, 8);
+  roundRect(ctx, x, y + 48, w, 20, 8);
   ctx.fill();
   ctx.save();
-  roundRect(ctx, x, y + 34, w, 20, 8);
+  roundRect(ctx, x, y + 48, w, 20, 8);
   ctx.clip();
   ctx.fillStyle = 'rgba(232,61,46,0.4)';
-  ctx.fillRect(x + w * 0.75, y + 34, w * 0.25, 20);
+  ctx.fillRect(x + w * 0.75, y + 48, w * 0.25, 20);
   ctx.strokeStyle = 'rgba(255,220,200,0.55)';
   ctx.lineWidth = 2;
   for (let hx = x + w * 0.75 - 14; hx < x + w; hx += 12) {
-    ctx.beginPath(); ctx.moveTo(hx, y + 56); ctx.lineTo(hx + 12, y + 32); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx, y + 70); ctx.lineTo(hx + 12, y + 46); ctx.stroke();
   }
   ctx.restore();
   const grad = ctx.createLinearGradient(x, 0, x + w, 0);
@@ -266,39 +266,39 @@ export function drawFightHud(ctx, g) {
   grad.addColorStop(0.85, '#ff7a5c');
   grad.addColorStop(1, '#e83d2e');
   ctx.fillStyle = grad;
-  if (frac > 0.01) { roundRect(ctx, x, y + 34, w * frac, 20, 8); ctx.fill(); }
+  if (frac > 0.01) { roundRect(ctx, x, y + 48, w * frac, 20, 8); ctx.fill(); }
   ctx.fillStyle = '#fff';
-  ctx.fillRect(x + w - 3, y + 30, 3, 28);
+  ctx.fillRect(x + w - 3, y + 44, 3, 28);
   ctx.font = '700 13px Georgia, serif';
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffb59f';
-  ctx.fillText('⚠ SNAP', x + w, y + 28);
+  ctx.fillText('⚠ SNAP', x + w, y + 42);
 
   // Reel-in progress: how much line is back, dock on the left.
   const progress = Math.min(1, Math.max(0, 1 - h.dist));
   const tired = Math.round((1 - Math.max(0, h.stamina / h.maxStamina)) * 100);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff3da';
-  ctx.fillText('REEL-IN PROGRESS — fish to the dock', x, y + 72);
+  ctx.fillText('REEL-IN PROGRESS — fish to the dock', x, y + 86);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#9fd8ef';
-  ctx.fillText(`fish ${tired}% tired`, x + w, y + 72);
+  ctx.fillText(`fish ${tired}% tired`, x + w, y + 86);
   ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  roundRect(ctx, x, y + 78, w, 16, 7);
+  roundRect(ctx, x, y + 92, w, 16, 7);
   ctx.fill();
   ctx.fillStyle = '#6fc3df';
-  if (progress > 0.01) { roundRect(ctx, x, y + 78, w * progress, 16, 7); ctx.fill(); }
+  if (progress > 0.01) { roundRect(ctx, x, y + 92, w * progress, 16, 7); ctx.fill(); }
   ctx.font = '700 14px Georgia, serif';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff8ea';
-  ctx.fillText('⚓ dock', x + 4, y + 108);
+  ctx.fillText('⚓ dock', x + 4, y + 122);
   ctx.textAlign = 'right';
-  ctx.fillText('far deep 🐟', x + w - 2, y + 108);
+  ctx.fillText('far deep 🐟', x + w - 2, y + 122);
   if (h.slackT > 0.25) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ff7a5c';
     ctx.font = '700 16px Georgia, serif';
-    ctx.fillText('SLACK — hook working loose!', x + w / 2, y + 108);
+    ctx.fillText('SLACK — hook working loose!', x + w / 2, y + 122);
   }
   ctx.restore();
 }

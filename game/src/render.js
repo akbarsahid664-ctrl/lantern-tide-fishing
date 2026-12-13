@@ -47,7 +47,7 @@ function depthY(depth) {
 
 function drawShadows(ctx, g) {
   for (const s of g.shadows) {
-    if (g.hooked && s.fish.id === g.hooked.fish.id && Math.abs(s.x - g.hooked.x) < 90) continue;
+    if (g.hooked && Math.abs(s.x - g.hooked.x) < 210) continue; // keep the hooked fish uncluttered
     const len = fishSize(s.fish, s.kg) * 0.92;
     const y = depthY(s.depth) + Math.sin(g.t * 1.6 + s.phase) * 6;
     drawFish(ctx, s.fish, s.x, y, len, s.dir, g.t * 7 + s.phase, true, 0.42);
