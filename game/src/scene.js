@@ -185,30 +185,69 @@ function drawSpotBackdrop(ctx, g, spot, hour) {
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
     ctx.fillRect(1064, SURFACE - 112, 86, 7);
     ctx.fillRect(960, SURFACE - 58, 70, 6);
-    ctx.strokeStyle = 'rgba(210,240,250,0.75)';
-    ctx.lineWidth = 4;
+    // A broad waterfall sheet pouring off the middle step, streaked
+    // with falling water and foaming where it lands.
+    const fallX = 1082;
+    const fallW = 52;
+    const fallGrad = ctx.createLinearGradient(fallX, 0, fallX + fallW, 0);
+    fallGrad.addColorStop(0, 'rgba(170,220,238,0.55)');
+    fallGrad.addColorStop(0.5, 'rgba(228,248,252,0.9)');
+    fallGrad.addColorStop(1, 'rgba(170,220,238,0.55)');
+    ctx.fillStyle = fallGrad;
     ctx.beginPath();
-    ctx.moveTo(1106, SURFACE - 112);
-    ctx.quadraticCurveTo(1100, SURFACE - 60, 1108, SURFACE + 4);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(210,240,250,0.4)';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 4; i++) {
-      const fy = SURFACE - 96 + ((g.t * 60 + i * 34) % 104);
-      ctx.beginPath(); ctx.moveTo(1102, fy); ctx.lineTo(1110, fy + 12); ctx.stroke();
+    ctx.moveTo(fallX, SURFACE - 112);
+    ctx.lineTo(fallX + fallW, SURFACE - 112);
+    ctx.quadraticCurveTo(fallX + fallW - 4, SURFACE - 52, fallX + fallW + 3, SURFACE + 3);
+    ctx.lineTo(fallX - 3, SURFACE + 3);
+    ctx.quadraticCurveTo(fallX + 4, SURFACE - 52, fallX, SURFACE - 112);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 2.2;
+    for (let i = 0; i < 7; i++) {
+      const fx = fallX + 6 + i * 7;
+      const fy = SURFACE - 108 + ((g.t * 130 + i * 31) % 112);
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + 1, fy + 17); ctx.stroke();
     }
-    // A lone pine on the top step.
+    // Foam collar and spray where the fall meets the lake.
+    for (let i = 0; i < 9; i++) {
+      const fx = fallX - 8 + i * 9 + Math.sin(g.t * 5 + i * 2.4) * 2.5;
+      const fr = 6 + ((i * 7) % 6) + Math.sin(g.t * 6 + i) * 1.6;
+      ctx.fillStyle = `rgba(244,252,252,${0.55 + (i % 3) * 0.14})`;
+      ctx.beginPath();
+      ctx.ellipse(fx, SURFACE + 3, fr, fr * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(230,246,250,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(fallX + fallW / 2, SURFACE - 4, 40, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Pines rooted on the cliff steps, trunks planted in the rock.
     ctx.fillStyle = '#33503e';
-    drawPine(ctx, 1236, SURFACE - 164, 62);
-    drawPine(ctx, 1206, SURFACE - 164, 44);
+    drawPine(ctx, 1236, SURFACE - 162, 62);
+    drawPine(ctx, 1202, SURFACE - 162, 44);
+    drawPine(ctx, 1006, SURFACE - 56, 38);
   } else {
     // Lantern Pier: a receding row of posts with hanging lanterns,
     // their light pooled on the water below.
     for (let i = 0; i < 5; i++) {
       const px = 700 + i * 128;
       const ph = 118 - i * 12;
+      // Stone footing the post stands on, half sunk in the lake.
+      ctx.fillStyle = '#3d4a4c';
+      ctx.beginPath();
+      ctx.ellipse(px + 4, SURFACE + 16, 27, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4c5a5c';
+      ctx.beginPath();
+      ctx.ellipse(px + 4, SURFACE + 11, 21, 8.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.beginPath();
+      ctx.ellipse(px - 2, SURFACE + 8, 9, 3.4, -0.2, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = '#3a2a1e';
-      ctx.fillRect(px, SURFACE - ph, 8, ph + 26);
+      ctx.fillRect(px, SURFACE - ph, 8, ph + 12);
       ctx.fillRect(px - 4, SURFACE - ph - 6, 44, 6);
       const flicker = 0.8 + Math.sin(g.t * 6 + i * 2.2) * 0.14;
       const glow = ctx.createRadialGradient(px + 34, SURFACE - ph + 14, 2, px + 34, SURFACE - ph + 14, 62);
@@ -295,12 +334,21 @@ function drawHills(ctx, color, baseY, amp, seed) {
 }
 
 function drawPine(ctx, x, baseY, h) {
-  ctx.beginPath();
-  ctx.moveTo(x, baseY - h);
-  ctx.lineTo(x - h * 0.32, baseY);
-  ctx.lineTo(x + h * 0.32, baseY);
-  ctx.closePath();
-  ctx.fill();
+  // Trunk first, planted at baseY, then three tiers of foliage.
+  const trunk = ctx.fillStyle;
+  ctx.fillStyle = '#4a3a28';
+  ctx.fillRect(x - Math.max(1.6, h * 0.035), baseY - h * 0.16, Math.max(3.2, h * 0.07), h * 0.16);
+  ctx.fillStyle = trunk;
+  for (let tier = 0; tier < 3; tier++) {
+    const ty = baseY - h * (0.1 + tier * 0.27);
+    const tw = h * (0.34 - tier * 0.085);
+    ctx.beginPath();
+    ctx.moveTo(x, ty - h * 0.42);
+    ctx.lineTo(x - tw, ty);
+    ctx.lineTo(x + tw, ty);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 export function drawWater(ctx, g) {
