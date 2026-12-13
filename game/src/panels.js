@@ -354,7 +354,10 @@ export function drawCatchCard(ctx, g) {
   ctx.fillText(c.perfect ? 'PERFECT HOOK · CAUGHT!' : 'CAUGHT!', x + w / 2, y + 40);
   ctx.font = '700 38px Georgia, serif';
   ctx.fillText(c.fish.name, x + w / 2, y + 84);
-  drawFish(ctx, c.fish, x + w / 2, y + 152, Math.min(238, c.fish.len * 2.1), 1, g.t * 6);
+  // The eel's S-curve rides high, so it sits lower on the card,
+  // clear of its name.
+  const fishY = c.fish.form === 'eel' ? y + 180 : y + 152;
+  drawFish(ctx, c.fish, x + w / 2, fishY, Math.min(238, c.fish.len * 2.1), 1, g.t * 6);
   ctx.font = '700 24px Georgia, serif';
   ctx.fillStyle = '#2e6f73';
   ctx.fillText(`${c.kg.toFixed(2)} kg · worth ${c.value} coins`, x + w / 2, y + 228);

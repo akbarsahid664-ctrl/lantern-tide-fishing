@@ -53,8 +53,10 @@ export function drawSky(ctx, g) {
   // round enough that nobody mistakes one for a fish.
   ctx.fillStyle = hour.id === 'night' ? 'rgba(52,66,104,0.55)' : 'rgba(255,248,232,0.62)';
   for (let i = 0; i < 3; i++) {
-    const cx = ((i * 470 + g.t * (2.4 + i)) % (W + 320)) - 160;
-    const cy = 148 + i * 20;
+    // Kept over the open water on the right, clear of the angler
+    // and the rod on the pier.
+    const cx = 620 + ((i * 270 + g.t * (2.4 + i)) % 720);
+    const cy = 144 + i * 18;
     drawCloud(ctx, cx, cy, 22 + i * 4);
   }
   drawHourTouch(ctx, g, hour);
@@ -69,17 +71,6 @@ export function drawSky(ctx, g) {
     drawPine(ctx, px, SURFACE - 8, ph);
   }
   drawSpotBackdrop(ctx, g, spot, hour);
-  // Far-shore lanterns at the pier spot, tiny warm dots.
-  if (spot.id === 'lantern' || hour.id === 'night') {
-    for (let i = 0; i < 6; i++) {
-      const lx = 560 + i * 128;
-      const flicker = 0.7 + Math.sin(g.t * 3 + i * 1.7) * 0.3;
-      ctx.fillStyle = `rgba(255,190,90,${0.85 * flicker})`;
-      ctx.beginPath(); ctx.arc(lx, SURFACE - 16, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = `rgba(255,180,80,${0.16 * flicker})`;
-      ctx.beginPath(); ctx.arc(lx, SURFACE - 16, 13, 0, Math.PI * 2); ctx.fill();
-    }
-  }
 }
 
 
@@ -448,8 +439,10 @@ function drawBed(ctx, g, floorY) {
     ? [[392, 58], [512, 34], [648, 72], [792, 40], [918, 62], [1046, 36], [1168, 80], [1236, 44]]
     : [[404, 52], [586, 32], [764, 64], [972, 38], [1136, 72], [1240, 40]];
   rockSpots.forEach(([rx, rw], i) => {
-    const ry = floorY(rx) + 4;
-    const rh = rw * (0.5 + (i % 3) * 0.14);
+    // Raised a little on the floor so the bottom message box
+    // never swallows them whole.
+    const ry = floorY(rx) - 16;
+    const rh = rw * (0.58 + (i % 3) * 0.14);
     // Shadow pooled on the floor under the rock.
     ctx.fillStyle = 'rgba(4,20,26,0.45)';
     ctx.beginPath();

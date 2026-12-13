@@ -220,14 +220,11 @@ function drawEel(ctx, fish, len, wiggle, shadow, alpha) {
       if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
     });
     ctx.stroke();
-    // Rounded head: a soft cheek, a short snout, a mouth line, and
-    // the eye sitting well inside the head outline.
+    // Rounded head melted into the body: no separate cheek shape,
+    // just a mouth line, a gill curve, and the eye sitting well
+    // inside the head outline the spine already draws.
     const head = spine[seg - 4];
     const snout = spine[seg];
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.ellipse(head.x, head.y, len * 0.085, head.thick * 0.98, 0, 0, Math.PI * 2);
-    ctx.fill();
     ctx.strokeStyle = 'rgba(20,40,40,0.55)';
     ctx.lineWidth = Math.max(1.2, len * 0.014);
     ctx.beginPath();  // mouth, curving back from the snout tip
