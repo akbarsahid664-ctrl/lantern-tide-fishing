@@ -180,7 +180,7 @@ function drawEel(ctx, fish, len, wiggle, shadow, alpha) {
     const x = -len * 0.6 + t * len * 1.2;
     // A proper S: the spine swings one way at the tail, back through
     // the middle, and settles level at the head.
-    const wave = Math.sin(wiggle * 1.6 - t * 4.6) * len * 0.075 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.72);
+    const wave = Math.sin(wiggle * 1.6 - t * 4.6 + 0.9) * len * 0.095 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.72);
     // Half-thickness: needle tail, thick mid-body, a head bulge, then
     // a rounded snout closing the outline.
     let thick;

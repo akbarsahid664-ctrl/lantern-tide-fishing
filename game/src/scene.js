@@ -94,7 +94,7 @@ function drawSpotBackdrop(ctx, g, spot, hour) {
     const tx = 1146;
     const baseY = SURFACE + 4;
     const crownX = tx - 66;
-    const crownY = SURFACE - 196;
+    const crownY = SURFACE - 148;
     // Trunk, tapered and leaning over the water, roots at the shore.
     ctx.fillStyle = '#4a3a28';
     ctx.beginPath();
@@ -124,7 +124,7 @@ function drawSpotBackdrop(ctx, g, spot, hour) {
     }
     // Canopy: layered round masses of leaves.
     const leafTones = ['rgba(74,118,70,0.92)', 'rgba(96,140,84,0.92)', 'rgba(116,158,92,0.9)'];
-    const blobs = [[0, -34, 74], [-72, -12, 56], [70, -14, 58], [-34, 8, 52], [36, 6, 54], [0, -6, 62]];
+    const blobs = [[0, -26, 62], [-62, -8, 48], [60, -10, 50], [-30, 8, 46], [32, 6, 48], [0, -4, 54]];
     blobs.forEach(([bx, by, r], i) => {
       ctx.fillStyle = leafTones[i % 3];
       ctx.beginPath();
@@ -134,11 +134,11 @@ function drawSpotBackdrop(ctx, g, spot, hour) {
     // Hanging strands from the canopy rim, swaying, tips near water.
     for (let i = 0; i < 34; i++) {
       const t = i / 33;
-      const sx = crownX - 118 + t * 236;
+      const sx = crownX - 104 + t * 208;
       const rim = Math.sin(t * Math.PI);
       const sy = crownY + 6 + (1 - rim) * 26;
       const sway = Math.sin(g.t * 0.9 + i * 1.3) * 6;
-      const drop = 108 + rim * 44 + (i % 4) * 9;
+      const drop = 74 + rim * 34 + (i % 4) * 8;
       ctx.strokeStyle = i % 2 ? 'rgba(110,152,90,0.85)' : 'rgba(84,128,76,0.85)';
       ctx.lineWidth = 2.8;
       ctx.beginPath();
@@ -425,14 +425,14 @@ function drawBed(ctx, g, floorY) {
   const spot = spotOf(g);
   // Grass rooted in the lake floor: every blade starts at floorY,
   // shorter behind the bottom-centre message strip.
-  for (let i = 0; i < 40; i++) {
-    const gx = 330 + ((i * 89) % 920);
+  for (let i = 0; i < 30; i++) {
+    const gx = 330 + ((i * 113) % 920);
     const gy = floorY(gx) + 3;
     const inStrip = gx > 350 && gx < 930;
     const sway = Math.sin(g.t * 1.3 + i * 1.9) * 7;
-    const tall = (spot.id === 'willow' ? 92 : 56) * (inStrip ? 0.42 : 1);
+    const tall = (spot.id === 'willow' ? 78 : 50) * (inStrip ? 0.4 : 1) * (0.55 + ((i * 29) % 10) / 14);
     ctx.strokeStyle = i % 3 ? 'rgba(74,140,96,0.75)' : 'rgba(52,110,84,0.8)';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     for (let blade = -1; blade <= 1; blade++) {
       ctx.beginPath();
