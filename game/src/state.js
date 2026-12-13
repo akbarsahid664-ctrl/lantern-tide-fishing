@@ -70,13 +70,22 @@ export const basketValue = (g) => g.basket.reduce((sum, c) => sum + c.value, 0);
 export function stockShadows(g) {
   g.shadows = [];
   const rows = biteWeights(spotOf(g).id, hourOf(g).id, g.baitId, 0.55);
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 6; i++) {
     const { fish } = g.rng.weighted(rows);
     const kg = g.rng.range(fish.kg[0], fish.kg[1]);
+    // Spread the shadows out: no two stacked in the same patch.
+    let sx = g.rng.range(400, 1200);
+    let sdepth = Math.min(0.95, Math.max(0.12, fish.depth + g.rng.range(-0.15, 0.15)));
+    for (let tries = 0; tries < 8; tries++) {
+      const clash = g.shadows.some((o) => Math.abs(o.x - sx) < 190 && Math.abs(o.depth - sdepth) < 0.22);
+      if (!clash) break;
+      sx = g.rng.range(400, 1200);
+      sdepth = Math.min(0.95, Math.max(0.12, fish.depth + g.rng.range(-0.2, 0.2)));
+    }
     g.shadows.push({
       fish, kg,
-      x: g.rng.range(380, 1220),
-      depth: Math.min(0.95, Math.max(0.12, fish.depth + g.rng.range(-0.15, 0.15))),
+      x: sx,
+      depth: sdepth,
       dir: g.rng.chance(0.5) ? 1 : -1,
       speed: g.rng.range(14, 34),
       phase: g.rng.range(0, Math.PI * 2),

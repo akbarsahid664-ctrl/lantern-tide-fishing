@@ -48,12 +48,13 @@ export function drawSky(ctx, g) {
     ctx.beginPath(); ctx.arc(sunX + 9, sunY + 8, 4, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Slow clouds, tinted by the hour.
-  ctx.fillStyle = hour.id === 'night' ? 'rgba(30,42,72,0.8)' : 'rgba(255,244,224,0.75)';
-  for (let i = 0; i < 5; i++) {
-    const cx = ((i * 330 + g.t * (4 + i)) % (W + 260)) - 130;
-    const cy = 46 + i * 34;
-    cloud(ctx, cx, cy, 54 + i * 9);
+  // Slow clouds, tinted by the hour: pale puffs high in the sky,
+  // round enough that nobody mistakes one for a fish.
+  ctx.fillStyle = hour.id === 'night' ? 'rgba(52,66,104,0.55)' : 'rgba(255,248,232,0.62)';
+  for (let i = 0; i < 4; i++) {
+    const cx = ((i * 380 + g.t * (3 + i)) % (W + 300)) - 150;
+    const cy = 34 + i * 26;
+    cloud(ctx, cx, cy, 34 + i * 6);
   }
 
   // Two hill layers and a pine fringe on the far shore.
@@ -79,10 +80,13 @@ export function drawSky(ctx, g) {
 }
 
 function cloud(ctx, x, y, r) {
+  // A cluster of round puffs on a flat base — cloud, not fish.
   ctx.beginPath();
-  ctx.ellipse(x, y, r, r * 0.34, 0, 0, Math.PI * 2);
-  ctx.ellipse(x - r * 0.55, y + r * 0.1, r * 0.6, r * 0.26, 0, 0, Math.PI * 2);
-  ctx.ellipse(x + r * 0.55, y + r * 0.08, r * 0.66, r * 0.28, 0, 0, Math.PI * 2);
+  ctx.arc(x - r * 0.7, y + r * 0.18, r * 0.42, 0, Math.PI * 2);
+  ctx.arc(x - r * 0.25, y - r * 0.12, r * 0.58, 0, Math.PI * 2);
+  ctx.arc(x + r * 0.3, y - r * 0.05, r * 0.5, 0, Math.PI * 2);
+  ctx.arc(x + r * 0.75, y + r * 0.2, r * 0.36, 0, Math.PI * 2);
+  ctx.ellipse(x, y + r * 0.3, r * 1.05, r * 0.3, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -183,7 +187,9 @@ function drawBed(ctx, g, floorY) {
   // Reeds and grass tufts swaying.
   for (let i = 0; i < 34; i++) {
     const gx = 330 + ((i * 89) % 920);
-    const gy = floorY(gx);
+    // Keep the bottom-centre message strip clear of tall grass.
+    if (gx > 300 && gx < 990 && i % 2 === 0) continue;
+    const gy = Math.min(floorY(gx), H - 92);
     const sway = Math.sin(g.t * 1.3 + i * 1.9) * 7;
     const tall = spot.id === 'willow' ? 92 : 56;
     ctx.strokeStyle = i % 3 ? 'rgba(74,140,96,0.75)' : 'rgba(52,110,84,0.8)';
@@ -196,8 +202,9 @@ function drawBed(ctx, g, floorY) {
   // Rocks, heavier at Stone Deep.
   const rocks = spot.id === 'stone' ? 9 : 5;
   for (let i = 0; i < rocks; i++) {
-    const rx = 430 + ((i * 211) % 800);
-    const ry = floorY(rx);
+    // Rocks hug the sides and sit above the message strip.
+    const rx = i % 2 ? 1010 + ((i * 97) % 220) : 400 + ((i * 83) % 240);
+    const ry = Math.min(floorY(rx), H - 96);
     const rw = 44 + ((i * 37) % 52);
     ctx.fillStyle = i % 2 ? '#33525c' : '#2a4650';
     ctx.beginPath();
@@ -353,11 +360,23 @@ export function drawPierAndAngler(ctx, g, bend) {
     const py = (1 - t) * (1 - t) * grip.y + 2 * (1 - t) * t * ctrl.y + t * t * tip.y;
     ctx.beginPath(); ctx.arc(px, py + 4, 3, 0, Math.PI * 2); ctx.fill();
   }
-  // Reel.
+  // Reel slung under the grip, handle clear of the front hand.
+  ctx.strokeStyle = '#565b61';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(grip.x - 2, grip.y + 3); ctx.lineTo(grip.x - 2, grip.y + 12); ctx.stroke();
   ctx.fillStyle = '#8a8f96';
-  ctx.beginPath(); ctx.arc(grip.x + 4, grip.y + 12, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(grip.x - 2, grip.y + 20, 10, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#565b61';
-  ctx.beginPath(); ctx.arc(grip.x + 4, grip.y + 12, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(grip.x - 2, grip.y + 20, 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#565b61';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(grip.x - 2, grip.y + 20); ctx.lineTo(grip.x + 8, grip.y + 29); ctx.stroke();
+  ctx.fillStyle = '#3c4046';
+  ctx.beginPath(); ctx.arc(grip.x + 9, grip.y + 30, 3.4, 0, Math.PI * 2); ctx.fill();
+  // Hands wrapped on the grip, front hand ahead of the reel.
+  ctx.fillStyle = '#e8b48c';
+  ctx.beginPath(); ctx.arc(ax + 44, ay - 84, 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ax + 58, ay - 92, 7.5, 0, Math.PI * 2); ctx.fill();
   void hour;
   return tip;
 }
