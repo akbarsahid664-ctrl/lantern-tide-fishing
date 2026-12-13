@@ -57,7 +57,6 @@ export function drawSky(ctx, g) {
     drawCloud(ctx, cx, cy, 26 + i * 5);
   }
   drawHourTouch(ctx, g, hour);
-  drawSpotBackdrop(ctx, g, spot, hour);
 
   // Two hill layers and a pine fringe on the far shore.
   drawHills(ctx, spot.far, SURFACE - 84, 40, 0.9);
@@ -68,6 +67,7 @@ export function drawSky(ctx, g) {
     const ph = 26 + ((i * 29) % 22);
     drawPine(ctx, px, SURFACE - 8, ph);
   }
+  drawSpotBackdrop(ctx, g, spot, hour);
   // Far-shore lanterns at the pier spot, tiny warm dots.
   if (spot.id === 'lantern' || hour.id === 'night') {
     for (let i = 0; i < 6; i++) {

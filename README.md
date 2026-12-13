@@ -43,10 +43,10 @@ node serve.ts   # http://localhost:8080/
 Any static file server over `game/` works the same. Competition page:
 https://make.fun/c/best-fishing-game-20261213-1200
 
-![Mid-fight: a thorn pike surging at dusk](screenshots/1-cover.jpg)
-![The bite: bobber diving at dawn](screenshots/2-bite.jpg)
-![The pier shop: sell the basket, buy the edge](screenshots/3-shop.jpg)
-![Landed: the moon eel at the lantern pier](screenshots/4-landed.jpg)
+![Mid-fight: a thorn pike surging at dusk](screenshots/1-fight.jpg)
+![The bite: bobber diving at dawn](screenshots/2-strike.jpg)
+![Landed: the moon eel at the lantern pier](screenshots/3-night-catch.jpg)
+![The pier shop: sell the basket, buy the edge](screenshots/4-shop.jpg)
 
 ## Controls in full
 

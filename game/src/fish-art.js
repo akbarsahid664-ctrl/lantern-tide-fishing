@@ -170,12 +170,6 @@ export function drawFish(ctx, fish, x, y, len, dir = 1, wiggle = 0, shadow = fal
 // body, head barely wider than the rest, a fin fold running along the
 // back and melting into the pointed tail tip. The spine undulates.
 function drawEel(ctx, fish, len, wiggle, shadow, alpha) {
-  if (fish.form === 'eel') {
-    drawEel(ctx, fish, len, wiggle, shadow, alpha);
-    ctx.restore();
-    return;
-  }
-
   const body = shadow ? '#0a2e3a' : fish.colors[0];
   const deep = shadow ? '#082632' : fish.colors[1];
   const belly = shadow ? '#0d3542' : fish.belly;
