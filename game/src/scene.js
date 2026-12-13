@@ -51,11 +51,13 @@ export function drawSky(ctx, g) {
   // Slow clouds, tinted by the hour: pale puffs high in the sky,
   // round enough that nobody mistakes one for a fish.
   ctx.fillStyle = hour.id === 'night' ? 'rgba(52,66,104,0.55)' : 'rgba(255,248,232,0.62)';
-  for (let i = 0; i < 4; i++) {
-    const cx = ((i * 380 + g.t * (3 + i)) % (W + 300)) - 150;
-    const cy = 34 + i * 26;
-    cloud(ctx, cx, cy, 34 + i * 6);
+  for (let i = 0; i < 3; i++) {
+    const cx = ((i * 470 + g.t * (2.4 + i)) % (W + 320)) - 160;
+    const cy = 30 + i * 22;
+    cloud(ctx, cx, cy, 26 + i * 5);
   }
+  drawHourTouch(ctx, g, hour);
+  drawSpotBackdrop(ctx, g, spot, hour);
 
   // Two hill layers and a pine fringe on the far shore.
   hills(ctx, spot.far, SURFACE - 84, 40, 0.9);
@@ -75,6 +77,149 @@ export function drawSky(ctx, g) {
       ctx.beginPath(); ctx.arc(lx, SURFACE - 16, 3.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = `rgba(255,180,80,${0.16 * flicker})`;
       ctx.beginPath(); ctx.arc(lx, SURFACE - 16, 13, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+
+// Each spot owns a skyline, so the four screenshots never look alike:
+// a weeping willow at the shallows, a rock shelf at Stone Deep, and a
+// row of lit pier posts at Lantern Pier.
+function drawSpotBackdrop(ctx, g, spot, hour) {
+  if (spot.id === 'willow') {
+    // Weeping willow leaning over the far shore, strands swaying.
+    const tx = 1130;
+    ctx.strokeStyle = '#4a3a28';
+    ctx.lineWidth = 13;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tx, SURFACE - 6);
+    ctx.quadraticCurveTo(tx - 14, SURFACE - 120, tx - 58, SURFACE - 168);
+    ctx.stroke();
+    for (let i = 0; i < 26; i++) {
+      const a = -0.4 + i * 0.075;
+      const sx = tx - 58 + Math.sin(a) * 92;
+      const sy = SURFACE - 168 + Math.cos(a) * 26 - 14;
+      const sway = Math.sin(g.t * 0.9 + i * 1.3) * 6;
+      ctx.strokeStyle = i % 2 ? 'rgba(96,140,84,0.85)' : 'rgba(74,118,70,0.85)';
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + sway * 0.4 - 8, sy + 74, sx + sway - 16, sy + 138 + (i % 4) * 12);
+      ctx.stroke();
+    }
+    // Reed clumps with cattails along the shore.
+    for (let i = 0; i < 7; i++) {
+      const rx = 430 + i * 96 + ((i * 41) % 30);
+      ctx.strokeStyle = 'rgba(70,116,72,0.9)';
+      ctx.lineWidth = 3;
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath();
+        ctx.moveTo(rx + k * 6, SURFACE + 2);
+        ctx.quadraticCurveTo(rx + k * 9, SURFACE - 44, rx + k * 13 + Math.sin(g.t + i) * 3, SURFACE - 76 - (i % 3) * 10);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#6d4a2a';
+      ctx.beginPath();
+      ctx.ellipse(rx, SURFACE - 72 - (i % 3) * 10, 4, 13, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (spot.id === 'stone') {
+    // A stepped rock shelf shouldering out of the far shore, with a
+    // thin waterfall threading down into the lake.
+    ctx.fillStyle = '#46565e';
+    ctx.beginPath();
+    ctx.moveTo(920, SURFACE + 2);
+    ctx.lineTo(960, SURFACE - 58); ctx.lineTo(1030, SURFACE - 58);
+    ctx.lineTo(1064, SURFACE - 112); ctx.lineTo(1150, SURFACE - 112);
+    ctx.lineTo(1190, SURFACE - 164); ctx.lineTo(1280, SURFACE - 164);
+    ctx.lineTo(1280, SURFACE + 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(1064, SURFACE - 112, 86, 7);
+    ctx.fillRect(960, SURFACE - 58, 70, 6);
+    ctx.strokeStyle = 'rgba(210,240,250,0.75)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(1106, SURFACE - 112);
+    ctx.quadraticCurveTo(1100, SURFACE - 60, 1108, SURFACE + 4);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(210,240,250,0.4)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const fy = SURFACE - 96 + ((g.t * 60 + i * 34) % 104);
+      ctx.beginPath(); ctx.moveTo(1102, fy); ctx.lineTo(1110, fy + 12); ctx.stroke();
+    }
+    // A lone pine on the top step.
+    ctx.fillStyle = '#33503e';
+    pine(ctx, 1236, SURFACE - 164, 62);
+    pine(ctx, 1206, SURFACE - 164, 44);
+  } else {
+    // Lantern Pier: a receding row of posts with hanging lanterns,
+    // their light pooled on the water below.
+    for (let i = 0; i < 5; i++) {
+      const px = 700 + i * 128;
+      const ph = 118 - i * 12;
+      ctx.fillStyle = '#3a2a1e';
+      ctx.fillRect(px, SURFACE - ph, 8, ph + 26);
+      ctx.fillRect(px - 4, SURFACE - ph - 6, 44, 6);
+      const flicker = 0.8 + Math.sin(g.t * 6 + i * 2.2) * 0.14;
+      const glow = ctx.createRadialGradient(px + 34, SURFACE - ph + 14, 2, px + 34, SURFACE - ph + 14, 62);
+      glow.addColorStop(0, `rgba(255,196,96,${0.5 * flicker})`);
+      glow.addColorStop(1, 'rgba(255,196,96,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(px - 30, SURFACE - ph - 48, 128, 128);
+      ctx.fillStyle = '#2e2015';
+      ctx.fillRect(px + 26, SURFACE - ph + 2, 16, 24);
+      ctx.fillStyle = `rgba(255,216,138,${flicker})`;
+      ctx.fillRect(px + 29, SURFACE - ph + 6, 10, 16);
+      // Reflection shimmering under each lantern.
+      ctx.fillStyle = `rgba(255,190,95,${0.22 * flicker})`;
+      for (let k = 0; k < 5; k++) {
+        const ry = SURFACE + 12 + k * 17;
+        const rw = 20 + k * 7 + Math.sin(g.t * 3 + i + k) * 5;
+        ctx.fillRect(px + 34 - rw / 2, ry, rw, 3);
+      }
+    }
+  }
+  void hour;
+}
+
+// The hour leaves a fingerprint: dawn mist, midday birds, dusk swallows
+// coming home, fireflies after dark.
+function drawHourTouch(ctx, g, hour) {
+  if (hour.id === 'dawn') {
+    ctx.fillStyle = 'rgba(255,240,220,0.20)';
+    for (let i = 0; i < 3; i++) {
+      const my = SURFACE - 26 - i * 17;
+      ctx.beginPath();
+      ctx.ellipse(760 + Math.sin(g.t * 0.24 + i * 2) * 60, my, 520, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (hour.id === 'day' || hour.id === 'dusk') {
+    ctx.strokeStyle = 'rgba(40,52,60,0.75)';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      const bx = ((i * 263 + g.t * (26 + i * 4)) % (W + 160)) - 80;
+      const by = 66 + i * 24 + Math.sin(g.t * 1.7 + i * 2.4) * 7;
+      const flap = Math.sin(g.t * 9 + i * 1.8) * 5;
+      ctx.beginPath();
+      ctx.moveTo(bx - 11, by + flap);
+      ctx.quadraticCurveTo(bx - 4, by - 4, bx, by);
+      ctx.quadraticCurveTo(bx + 4, by - 4, bx + 11, by + flap);
+      ctx.stroke();
+    }
+  } else if (hour.id === 'night') {
+    for (let i = 0; i < 22; i++) {
+      const fx = 360 + ((i * 167 + Math.sin(g.t * 0.7 + i * 2.9) * 44) % 880);
+      const fy = SURFACE - 20 - ((i * 53) % 130) + Math.cos(g.t * 0.9 + i * 1.7) * 12;
+      const pulse = 0.35 + 0.65 * Math.abs(Math.sin(g.t * 1.4 + i * 2.1));
+      ctx.fillStyle = `rgba(255,224,140,${0.75 * pulse})`;
+      ctx.beginPath(); ctx.arc(fx, fy, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(255,214,110,${0.16 * pulse})`;
+      ctx.beginPath(); ctx.arc(fx, fy, 8, 0, Math.PI * 2); ctx.fill();
     }
   }
 }
@@ -188,8 +333,8 @@ function drawBed(ctx, g, floorY) {
   for (let i = 0; i < 34; i++) {
     const gx = 330 + ((i * 89) % 920);
     // Keep the bottom-centre message strip clear of tall grass.
-    if (gx > 300 && gx < 990 && i % 2 === 0) continue;
-    const gy = Math.min(floorY(gx), H - 92);
+    if (gx > 130 && gx < 1150 && i % 3 !== 0) continue; // message strip stays clear
+    const gy = Math.min(floorY(gx), H - 86);
     const sway = Math.sin(g.t * 1.3 + i * 1.9) * 7;
     const tall = spot.id === 'willow' ? 92 : 56;
     ctx.strokeStyle = i % 3 ? 'rgba(74,140,96,0.75)' : 'rgba(52,110,84,0.8)';
@@ -204,7 +349,7 @@ function drawBed(ctx, g, floorY) {
   for (let i = 0; i < rocks; i++) {
     // Rocks hug the sides and sit above the message strip.
     const rx = i % 2 ? 1010 + ((i * 97) % 220) : 400 + ((i * 83) % 240);
-    const ry = Math.min(floorY(rx), H - 96);
+    const ry = Math.min(floorY(rx), H - 104);
     const rw = 44 + ((i * 37) % 52);
     ctx.fillStyle = i % 2 ? '#33525c' : '#2a4650';
     ctx.beginPath();
