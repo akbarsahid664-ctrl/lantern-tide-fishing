@@ -70,14 +70,14 @@ export const basketValue = (g) => g.basket.reduce((sum, c) => sum + c.value, 0);
 export function stockShadows(g) {
   g.shadows = [];
   const rows = biteWeights(spotOf(g).id, hourOf(g).id, g.baitId, 0.55);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 4; i++) {
     const { fish } = g.rng.weighted(rows);
     const kg = g.rng.range(fish.kg[0], fish.kg[1]);
     // Spread the shadows out: no two stacked in the same patch.
     let sx = g.rng.range(400, 1200);
     let sdepth = Math.min(0.95, Math.max(0.12, fish.depth + g.rng.range(-0.15, 0.15)));
     for (let tries = 0; tries < 8; tries++) {
-      const clash = g.shadows.some((o) => Math.abs(o.x - sx) < 190 && Math.abs(o.depth - sdepth) < 0.22);
+      const clash = g.shadows.some((o) => Math.abs(o.x - sx) < 270 && Math.abs(o.depth - sdepth) < 0.22);
       if (!clash) break;
       sx = g.rng.range(400, 1200);
       sdepth = Math.min(0.95, Math.max(0.12, fish.depth + g.rng.range(-0.2, 0.2)));
@@ -93,7 +93,7 @@ export function stockShadows(g) {
   }
 }
 
-export function say(g, text, seconds = 4) {
+export function showMessage(g, text, seconds = 4) {
   g.message = text;
   g.messageT = seconds;
 }
@@ -103,14 +103,14 @@ export function changeSpot(g, index) {
   g.spot = ((index % SPOTS.length) + SPOTS.length) % SPOTS.length;
   g.wind = g.rng.range(-1, 1);
   stockShadows(g);
-  say(g, `${spotOf(g).name} — ${spotOf(g).blurb}`);
+  showMessage(g, `${spotOf(g).name} — ${spotOf(g).blurb}`);
 }
 
 export function advanceHour(g) {
   g.hour = (g.hour + 1) % HOURS.length;
   g.castsThisHour = 0;
   stockShadows(g);
-  say(g, `The light turns: ${hourOf(g).name}. Different mouths wake.`, 5);
+  showMessage(g, `The light turns: ${hourOf(g).name}. Different mouths wake.`, 5);
 }
 
 // ---- casting -----------------------------------------------------------
@@ -118,12 +118,12 @@ export function advanceHour(g) {
 export function beginCharge(g) {
   if (g.phase !== 'aim' || g.panel) return false;
   if (g.baitId !== 'spinner' && (g.baitBag[g.baitId] ?? 0) <= 0) {
-    say(g, `Out of ${baitOf(g).name}! Buy more in the shop (B), or switch bait (Q).`);
+    showMessage(g, `Out of ${baitOf(g).name}! Buy more in the shop (B), or switch bait (Q).`);
     sfx.denied();
     return false;
   }
   if (g.baitId === 'spinner' && (g.baitBag.spinner ?? 0) <= 0) {
-    say(g, 'No spinner lure yet — the shop (B) sells one, and it is reusable.');
+    showMessage(g, 'No spinner lure yet — the shop (B) sells one, and it is reusable.');
     sfx.denied();
     return false;
   }
@@ -174,8 +174,8 @@ export function pressAction(g) {
   if (g.phase === 'bite') return hookFish(g);
   if (g.phase === 'waiting') {
     // Struck at a nibble: the fish spooks, the cast is wasted.
-    say(g, 'Too eager — that was only a nibble. The shadow melts away.');
-    splash(g, g.bobber.x, SURFACE, 10);
+    showMessage(g, 'Too eager — that was only a nibble. The shadow melts away.');
+    spawnSplash(g, g.bobber.x, SURFACE, 10);
     endCast(g);
     return;
   }
@@ -202,10 +202,10 @@ function hookFish(g) {
   };
   g.phase = 'fight';
   g.bobber = null;
-  say(g, perfect
+  showMessage(g, perfect
     ? `Perfect hook! ${fish.name} — reel while it rests, ease off its surge!`
     : `Hooked! ${fish.name} on the line — watch its mood, not just the meter.`, 5);
-  splash(g, g.hooked.x, SURFACE, 16);
+  spawnSplash(g, g.hooked.x, SURFACE, 16);
   sfx.hook();
 }
 
@@ -225,7 +225,7 @@ export function updateFight(g, dt, reeling) {
     const roll = g.rng.next();
     h.mood = roll < restChance ? 'rest' : roll < restChance + 0.38 ? 'pull' : 'surge';
     h.moodT = h.mood === 'surge' ? g.rng.range(0.9, 1.7) : g.rng.range(1.1, 2.2);
-    if (h.mood === 'surge') { sfx.surge(); splash(g, h.x, SURFACE, 12); g.shake = Math.max(g.shake, 0.35); }
+    if (h.mood === 'surge') { sfx.surge(); spawnSplash(g, h.x, SURFACE, 12); g.shake = Math.max(g.shake, 0.35); }
     if (h.mood === 'rest') sfx.rest();
   }
 
@@ -275,9 +275,9 @@ function landFish(g) {
   g.hooked = null;
   g.phase = 'landed';
   g.shake = Math.max(g.shake, 0.25);
-  splash(g, DOCK_X + 150, SURFACE, 30);
+  spawnSplash(g, DOCK_X + 150, SURFACE, 30);
   sfx.landed(value >= 40);
-  say(g, `${h.fish.name}, ${entry.kg.toFixed(2)} kg — worth ${value} coins. Catch #${g.caught} in the basket.`, 6);
+  showMessage(g, `${h.fish.name}, ${entry.kg.toFixed(2)} kg — worth ${value} coins. Catch #${g.caught} in the basket.`, 6);
 }
 
 function loseFish(g, why) {
@@ -285,14 +285,14 @@ function loseFish(g, why) {
   if (why === 'snap') {
     g.snapped += 1;
     sfx.snap();
-    say(g, `The line snaps! The ${name} keeps the ${baitOf(g).name}. Ease off a surge.`, 5);
+    showMessage(g, `The line snaps! The ${name} keeps the ${baitOf(g).name}. Ease off a surge.`, 5);
     if (g.baitId === 'spinner') g.baitBag.spinner = Math.max(0, g.baitBag.spinner - 1);
   } else {
     g.escaped += 1;
-    sfx.splash();
-    say(g, `Slack line — the ${name} shakes the hook loose and is gone.`, 5);
+    sfx.spawnSplash();
+    showMessage(g, `Slack line — the ${name} shakes the hook loose and is gone.`, 5);
   }
-  splash(g, g.hooked.x, SURFACE, 18);
+  spawnSplash(g, g.hooked.x, SURFACE, 18);
   g.shake = Math.max(g.shake, 0.4);
   g.hooked = null;
   endCast(g);
@@ -311,46 +311,46 @@ function endCast(g) {
 
 export function sellBasket(g) {
   const value = basketValue(g);
-  if (value <= 0) { say(g, 'The basket is empty — the lake owes you nothing yet.'); return 0; }
+  if (value <= 0) { showMessage(g, 'The basket is empty — the lake owes you nothing yet.'); return 0; }
   g.coins += value;
   g.dayValue += value;
   g.basket = [];
   sfx.coin();
-  say(g, `Sold the catch for ${value} coins. The day is worth ${g.dayValue} so far.`, 5);
+  showMessage(g, `Sold the catch for ${value} coins. The day is worth ${g.dayValue} so far.`, 5);
   return value;
 }
 
 export function buyBait(g, baitId) {
   const bait = BAITS.find((b) => b.id === baitId);
-  if (g.coins < bait.price) { sfx.denied(); say(g, `Not enough coins for ${bait.name}. Sell fish first.`); return false; }
+  if (g.coins < bait.price) { sfx.denied(); showMessage(g, `Not enough coins for ${bait.name}. Sell fish first.`); return false; }
   g.coins -= bait.price;
   g.baitBag[baitId] = (g.baitBag[baitId] ?? 0) + (baitId === 'spinner' ? 1 : 5);
   sfx.coin();
-  say(g, baitId === 'spinner' ? 'Spinner lure bought — reusable until a snap takes it.' : `Bought 5 × ${bait.name}.`);
+  showMessage(g, baitId === 'spinner' ? 'Spinner lure bought — reusable until a snap takes it.' : `Bought 5 × ${bait.name}.`);
   return true;
 }
 
 export function buyRod(g, rodId) {
   const rod = RODS.find((r) => r.id === rodId);
-  if (g.ownedRods.includes(rodId)) { g.rodId = rodId; say(g, `${rod.name} in hand.`); return true; }
-  if (g.coins < rod.price) { sfx.denied(); say(g, `${rod.name} costs ${rod.price} coins.`); return false; }
+  if (g.ownedRods.includes(rodId)) { g.rodId = rodId; showMessage(g, `${rod.name} in hand.`); return true; }
+  if (g.coins < rod.price) { sfx.denied(); showMessage(g, `${rod.name} costs ${rod.price} coins.`); return false; }
   g.coins -= rod.price;
   g.ownedRods.push(rodId);
   g.rodId = rodId;
   sfx.coin();
-  say(g, `${rod.name} bought and in hand. ${rod.blurb}`);
+  showMessage(g, `${rod.name} bought and in hand. ${rod.blurb}`);
   return true;
 }
 
 export function buyLine(g, lineId) {
   const line = LINES.find((l) => l.id === lineId);
-  if (g.ownedLines.includes(lineId)) { g.lineId = lineId; say(g, `${line.name} spooled on.`); return true; }
-  if (g.coins < line.price) { sfx.denied(); say(g, `${line.name} costs ${line.price} coins.`); return false; }
+  if (g.ownedLines.includes(lineId)) { g.lineId = lineId; showMessage(g, `${line.name} spooled on.`); return true; }
+  if (g.coins < line.price) { sfx.denied(); showMessage(g, `${line.name} costs ${line.price} coins.`); return false; }
   g.coins -= line.price;
   g.ownedLines.push(lineId);
   g.lineId = lineId;
   sfx.coin();
-  say(g, `${line.name} bought. ${line.blurb}`);
+  showMessage(g, `${line.name} bought. ${line.blurb}`);
   return true;
 }
 
@@ -362,13 +362,13 @@ export function cycleBait(g) {
     if ((g.baitBag[order[i]] ?? 0) > 0) break;
   }
   g.baitId = order[i];
-  say(g, `Bait: ${baitOf(g).name} (${g.baitBag[g.baitId] ?? 0} left). ${baitOf(g).blurb}`);
+  showMessage(g, `Bait: ${baitOf(g).name} (${g.baitBag[g.baitId] ?? 0} left). ${baitOf(g).blurb}`);
   stockShadows(g);
 }
 
 // ---- particles -------------------------------------------------------------
 
-export function splash(g, x, y, count) {
+export function spawnSplash(g, x, y, count) {
   for (let i = 0; i < count; i++) {
     g.particles.push({
       x, y, vx: g.rng.range(-70, 70), vy: g.rng.range(-190, -40),
@@ -409,12 +409,12 @@ export function update(g, dt, input) {
     if (b.y >= SURFACE && b.vy > 0) {
       b.y = SURFACE;
       g.phase = 'waiting';
-      splash(g, b.x, SURFACE, 26);
+      spawnSplash(g, b.x, SURFACE, 26);
       g.ripples.push({ x: b.x, y: SURFACE + 4, r: 12, life: 1.2 });
       sfx.plop();
       scheduleBite(g);
       const zoneName = b.zone < 0.33 ? 'the near shelf' : b.zone < 0.7 ? 'open water' : 'the far deep';
-      say(g, `Bobber down in ${zoneName}. Watch it — nibbles lie, the dive tells.`, 4);
+      showMessage(g, `Bobber down in ${zoneName}. Watch it — nibbles lie, the dive tells.`, 4);
     }
   } else if (g.phase === 'waiting') {
     if (g.t >= g.nibbleAt && g.nibblesLeft > 0) {
@@ -428,14 +428,14 @@ export function update(g, dt, input) {
     if (g.t >= g.biteAt) {
       g.phase = 'bite';
       g.biteWindow = 0.95;
-      splash(g, g.bobber.x, SURFACE, 10);
+      spawnSplash(g, g.bobber.x, SURFACE, 10);
       sfx.bite();
-      say(g, 'IT DIVES — strike now!', 1.2);
+      showMessage(g, 'IT DIVES — strike now!', 1.2);
     }
   } else if (g.phase === 'bite') {
     g.biteWindow -= dt;
     if (g.biteWindow <= 0) {
-      say(g, 'Gone. The bobber pops back up, innocent as ever.');
+      showMessage(g, 'Gone. The bobber pops back up, innocent as ever.');
       endCast(g);
     }
   } else if (g.phase === 'fight') {

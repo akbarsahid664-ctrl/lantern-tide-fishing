@@ -9,7 +9,7 @@ import { isMuted } from './audio.js';
 
 export const hits = [];
 
-export function panel(ctx, x, y, w, h, title) {
+export function drawPanel(ctx, x, y, w, h, title) {
   ctx.save();
   ctx.fillStyle = 'rgba(6,24,32,0.55)';
   ctx.fillRect(0, 0, W, H);
@@ -37,7 +37,7 @@ export function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function button(ctx, x, y, w, h, label, action, opts = {}) {
+function drawButton(ctx, x, y, w, h, label, action, opts = {}) {
   const { fill = '#2e6f73', text = '#fff8ea', font = '700 16px Georgia, serif', disabled = false } = opts;
   ctx.fillStyle = disabled ? '#9aa5a0' : fill;
   roundRect(ctx, x, y, w, h, 9);
@@ -89,10 +89,10 @@ export function drawTopBar(ctx, g) {
   ctx.font = '700 16px Georgia, serif';
   ctx.fillText(hourOf(g).name, hx + 128, 37);
 
-  button(ctx, W - 302, 11, 84, 36, 'Logbook', 'panel:log', { fill: '#7a5230' });
-  button(ctx, W - 210, 11, 84, 36, 'Shop', 'panel:shop', { fill: '#7a5230' });
-  button(ctx, W - 118, 11, 44, 36, '?', 'panel:help', { fill: '#7a5230', font: '700 20px Georgia, serif' });
-  button(ctx, W - 66, 11, 52, 36, isMuted() ? '♪✕' : '♪', 'mute',
+  drawButton(ctx, W - 302, 11, 84, 36, 'Logbook', 'panel:log', { fill: '#7a5230' });
+  drawButton(ctx, W - 210, 11, 84, 36, 'Shop', 'panel:shop', { fill: '#7a5230' });
+  drawButton(ctx, W - 118, 11, 44, 36, '?', 'panel:help', { fill: '#7a5230', font: '700 20px Georgia, serif' });
+  drawButton(ctx, W - 66, 11, 52, 36, isMuted() ? '♪✕' : '♪', 'mute',
     { fill: isMuted() ? '#9aa5a0' : '#7a5230', font: '700 19px Georgia, serif' });
   ctx.restore();
 }
@@ -368,7 +368,7 @@ export function drawCatchCard(ctx, g) {
 }
 
 export function drawLogbook(ctx, g) {
-  panel(ctx, 190, 60, 900, 684, 'Logbook — what the lake has given');
+  drawPanel(ctx, 190, 60, 900, 684, 'Logbook — what the lake has given');
   ctx.save();
   ctx.textAlign = 'left';
   const found = Object.keys(g.log).length;
@@ -421,7 +421,7 @@ function bestHint(fish) {
 }
 
 export function drawShop(ctx, g) {
-  panel(ctx, 240, 60, 800, 684, 'The Pier Shop — sell the day, buy the edge');
+  drawPanel(ctx, 240, 60, 800, 684, 'The Pier Shop — sell the day, buy the edge');
   ctx.save();
   ctx.textAlign = 'left';
   ctx.font = '700 19px Georgia, serif';
@@ -432,7 +432,7 @@ export function drawShop(ctx, g) {
   ctx.fillStyle = '#6d5230';
   ctx.fillText('Coins = money in hand to spend · Basket = fish caught, not sold yet · Day worth = all you have earned today',
     282, 154);
-  button(ctx, 282, 164, 716, 40, g.basket.length
+  drawButton(ctx, 282, 164, 716, 40, g.basket.length
     ? `SELL THE BASKET — ${basketValue(g)} coins`
     : 'Basket empty — catch something first', 'sell',
   { fill: g.basket.length ? '#c9852e' : '#9aa5a0', font: '700 19px Georgia, serif' });
@@ -450,7 +450,7 @@ export function drawShop(ctx, g) {
     ctx.font = 'italic 600 14px Georgia, serif';
     ctx.fillStyle = '#6d5230';
     ctx.fillText(bait.blurb, 470, y);
-    button(ctx, 888, y - 24, 110, 34,
+    drawButton(ctx, 888, y - 24, 110, 34,
       bait.id === 'spinner' ? `+1 lure · ${bait.price}c` : `+5 · ${bait.price}c`,
       `bait:${bait.id}`, { disabled: g.coins < bait.price });
   }
@@ -469,7 +469,7 @@ export function drawShop(ctx, g) {
     ctx.font = 'italic 600 14px Georgia, serif';
     ctx.fillStyle = '#6d5230';
     ctx.fillText(rod.blurb, 470, y);
-    button(ctx, 900, y - 24, 98, 34,
+    drawButton(ctx, 900, y - 24, 98, 34,
       equipped ? 'IN HAND' : owned ? 'USE' : `${rod.price}c`, `rod:${rod.id}`,
       { fill: equipped ? '#7a9a5e' : '#2e6f73', disabled: !owned && g.coins < rod.price });
   }
@@ -488,7 +488,7 @@ export function drawShop(ctx, g) {
     ctx.font = 'italic 600 14px Georgia, serif';
     ctx.fillStyle = '#6d5230';
     ctx.fillText(line.blurb, 470, y);
-    button(ctx, 900, y - 24, 98, 34,
+    drawButton(ctx, 900, y - 24, 98, 34,
       equipped ? 'SPOOLED' : owned ? 'USE' : `${line.price}c`, `line:${line.id}`,
       { fill: equipped ? '#7a9a5e' : '#2e6f73', disabled: !owned && g.coins < line.price });
   }
@@ -500,7 +500,7 @@ export function drawShop(ctx, g) {
 }
 
 export function drawHelp(ctx, g) {
-  panel(ctx, 300, 110, 680, 560, 'How to fish Lantern Tide');
+  drawPanel(ctx, 300, 110, 680, 560, 'How to fish Lantern Tide');
   ctx.save();
   ctx.textAlign = 'left';
   ctx.fillStyle = '#4a3421';

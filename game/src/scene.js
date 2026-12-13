@@ -1,4 +1,4 @@
-// Painting the lake itself: sky and hour, hills, water with light in it,
+// Painting the lake itself: sky and hour, drawHills, water with light in it,
 // the pier, the angler and a rod that bends under load. Everything is
 // drawn from shapes each frame — no image files, no network.
 
@@ -54,19 +54,19 @@ export function drawSky(ctx, g) {
   for (let i = 0; i < 3; i++) {
     const cx = ((i * 470 + g.t * (2.4 + i)) % (W + 320)) - 160;
     const cy = 30 + i * 22;
-    cloud(ctx, cx, cy, 26 + i * 5);
+    drawCloud(ctx, cx, cy, 26 + i * 5);
   }
   drawHourTouch(ctx, g, hour);
   drawSpotBackdrop(ctx, g, spot, hour);
 
   // Two hill layers and a pine fringe on the far shore.
-  hills(ctx, spot.far, SURFACE - 84, 40, 0.9);
-  hills(ctx, spot.hill, SURFACE - 40, 26, 2.3);
+  drawHills(ctx, spot.far, SURFACE - 84, 40, 0.9);
+  drawHills(ctx, spot.hill, SURFACE - 40, 26, 2.3);
   ctx.fillStyle = spot.hill;
   for (let i = 0; i < 26; i++) {
     const px = 330 + i * 38 + ((i * 53) % 17);
     const ph = 26 + ((i * 29) % 22);
-    pine(ctx, px, SURFACE - 8, ph);
+    drawPine(ctx, px, SURFACE - 8, ph);
   }
   // Far-shore lanterns at the pier spot, tiny warm dots.
   if (spot.id === 'lantern' || hour.id === 'night') {
@@ -153,8 +153,8 @@ function drawSpotBackdrop(ctx, g, spot, hour) {
     }
     // A lone pine on the top step.
     ctx.fillStyle = '#33503e';
-    pine(ctx, 1236, SURFACE - 164, 62);
-    pine(ctx, 1206, SURFACE - 164, 44);
+    drawPine(ctx, 1236, SURFACE - 164, 62);
+    drawPine(ctx, 1206, SURFACE - 164, 44);
   } else {
     // Lantern Pier: a receding row of posts with hanging lanterns,
     // their light pooled on the water below.
@@ -224,8 +224,8 @@ function drawHourTouch(ctx, g, hour) {
   }
 }
 
-function cloud(ctx, x, y, r) {
-  // A cluster of round puffs on a flat base — cloud, not fish.
+function drawCloud(ctx, x, y, r) {
+  // A cluster of round puffs on a flat base — drawCloud, not fish.
   ctx.beginPath();
   ctx.arc(x - r * 0.7, y + r * 0.18, r * 0.42, 0, Math.PI * 2);
   ctx.arc(x - r * 0.25, y - r * 0.12, r * 0.58, 0, Math.PI * 2);
@@ -235,7 +235,7 @@ function cloud(ctx, x, y, r) {
   ctx.fill();
 }
 
-function hills(ctx, color, baseY, amp, seed) {
+function drawHills(ctx, color, baseY, amp, seed) {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(0, SURFACE + 2);
@@ -248,7 +248,7 @@ function hills(ctx, color, baseY, amp, seed) {
   ctx.fill();
 }
 
-function pine(ctx, x, baseY, h) {
+function drawPine(ctx, x, baseY, h) {
   ctx.beginPath();
   ctx.moveTo(x, baseY - h);
   ctx.lineTo(x - h * 0.32, baseY);

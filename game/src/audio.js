@@ -7,7 +7,7 @@ let muted = false;
 export function setMuted(value) { muted = value; }
 export function isMuted() { return muted; }
 
-function ensure() {
+function ensureAudioContext() {
   if (muted || typeof window === 'undefined') return null;
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -19,7 +19,7 @@ function ensure() {
 }
 
 function tone(freq, dur, type = 'sine', gain = 0.12, slideTo = null, delay = 0) {
-  const ac = ensure();
+  const ac = ensureAudioContext();
   if (!ac) return;
   const t0 = ac.currentTime + delay;
   const osc = ac.createOscillator();
@@ -35,7 +35,7 @@ function tone(freq, dur, type = 'sine', gain = 0.12, slideTo = null, delay = 0) 
 }
 
 function noiseBurst(dur, gain = 0.1, lowpass = 900) {
-  const ac = ensure();
+  const ac = ensureAudioContext();
   if (!ac) return;
   const frames = Math.max(1, Math.floor(ac.sampleRate * dur));
   const buffer = ac.createBuffer(1, frames, ac.sampleRate);
@@ -63,7 +63,7 @@ export const sfx = {
   // Surge warns low and rough; rest answers with a soft green chime.
   surge() { tone(110, 0.34, 'sawtooth', 0.07, 72); noiseBurst(0.2, 0.05, 500); },
   rest() { tone(784, 0.14, 'triangle', 0.05); tone(1046, 0.16, 'triangle', 0.04, null, 0.08); },
-  splash() { noiseBurst(0.32, 0.13, 900); tone(300, 0.22, 'sine', 0.08, 110); },
+  spawnSplash() { noiseBurst(0.32, 0.13, 900); tone(300, 0.22, 'sine', 0.08, 110); },
   snap() { noiseBurst(0.08, 0.16, 4000); tone(900, 0.2, 'sawtooth', 0.07, 180); },
   coin() { tone(1320, 0.09, 'triangle', 0.1); tone(1760, 0.14, 'triangle', 0.1, null, 0.07); },
   landed(big = false) {

@@ -4,7 +4,7 @@
 
 import {
   beginCharge, releaseCast, pressAction, changeSpot, cycleBait,
-  sellBasket, buyBait, buyRod, buyLine, say,
+  sellBasket, buyBait, buyRod, buyLine, showMessage,
 } from './state.js';
 import { hits } from './panels.js';
 import { setMuted, isMuted } from './audio.js';
@@ -46,7 +46,7 @@ export function makeInput(canvas, game) {
     if (kind === 'panel') game.panel = game.panel === arg ? null : arg;
     else if (kind === 'mute') {
       setMuted(!isMuted());
-      say(game, isMuted() ? 'Sound off. The lake keeps its own counsel.' : 'Sound on.');
+      showMessage(game, isMuted() ? 'Sound off. The lake keeps its own counsel.' : 'Sound on.');
     } else if (kind === 'cycle-bait') { if (game.phase === 'aim') cycleBait(game); }
     else if (kind === 'spot') changeSpot(game, Number(arg));
     else if (kind === 'sell') sellBasket(game);
@@ -87,7 +87,7 @@ export function makeInput(canvas, game) {
       game.panel = game.panel === 'help' ? null : 'help';
     } else if (key === 'm') {
       setMuted(!isMuted());
-      say(game, isMuted() ? 'Sound off. The lake keeps its own counsel.' : 'Sound on.');
+      showMessage(game, isMuted() ? 'Sound off. The lake keeps its own counsel.' : 'Sound on.');
     } else if (key === 'escape') {
       game.panel = null;
     }

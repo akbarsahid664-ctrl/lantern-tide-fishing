@@ -2,7 +2,7 @@
 // states arranged so each frame shows a different promise of the game —
 // the fight, the bite, the day's worth, and the catch itself.
 
-import { SURFACE, stockShadows, say } from './state.js';
+import { SURFACE, stockShadows, showMessage } from './state.js';
 import { speciesById } from './species.js';
 import { fishSize } from './fish-art.js';
 
@@ -33,7 +33,7 @@ export function applyShot(g, name) {
       dist: 0.56, stamina: 62, maxStamina: 118, tension: 74,
       mood: 'surge', moodT: 1.2, slackT: 0, dir: 1, phase: 1.4, perfect: true,
     };
-    say(g, 'SURGE — ease off the reel, let it run, then take the line back.', 99);
+    showMessage(g, 'SURGE — ease off the reel, let it run, then take the line back.', 99);
   } else if (name === 'bite') {
     // The dive at dawn in the shallows, koi rising to the bobber.
     g.spot = 0; g.hour = 0; g.baitId = 'corn';
@@ -45,7 +45,7 @@ export function applyShot(g, name) {
     g.bobber = { x: 872, y: SURFACE, zone: 0.55, dip: 0 };
     const fish = speciesById('koi');
     g.pending = { fish, kg: 2.7 };
-    say(g, 'IT DIVES — strike now!', 99);
+    showMessage(g, 'IT DIVES — strike now!', 99);
   } else if (name === 'shop') {
     // The day's worth: basket sold into gear, logbook filling behind it.
     g.spot = 2; g.hour = 2; g.baitId = 'grub';
@@ -58,7 +58,7 @@ export function applyShot(g, name) {
     g.log.dace = { count: 3, bestKg: 0.48 };
     stockShadows(g);
     g.panel = 'shop';
-    say(g, 'Sell the basket, buy the edge.', 99);
+    showMessage(g, 'Sell the basket, buy the edge.', 99);
   } else if (name === 'landed') {
     // Night at the lantern pier: the moon eel, landed and glowing.
     g.spot = 2; g.hour = 3; g.baitId = 'grub';
@@ -71,7 +71,7 @@ export function applyShot(g, name) {
     g.basket.push({ fishId: 'eel', kg: 2.46, value: 51 });
     g.caught += 1;
     g.log.eel = { count: 1, bestKg: 2.46 };
-    say(g, 'Moon Eel, 2.46 kg — worth 51 coins. The lanterns approve.', 99);
+    showMessage(g, 'Moon Eel, 2.46 kg — worth 51 coins. The lanterns approve.', 99);
   } else if (name === 'log') {
     g.spot = 2; g.hour = 2;
     g.coins = 88;
@@ -82,7 +82,7 @@ export function applyShot(g, name) {
     g.log.mudcat = { count: 2, bestKg: 2.1 };
     stockShadows(g);
     g.panel = 'log';
-    say(g, 'Seven species found. Five shadows still unnamed.', 99);
+    showMessage(g, 'Seven species found. Five shadows still unnamed.', 99);
   }
   return g;
 }

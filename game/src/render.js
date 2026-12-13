@@ -50,7 +50,7 @@ function drawShadows(ctx, g) {
     if (g.hooked && Math.abs(s.x - g.hooked.x) < 210) continue; // keep the hooked fish uncluttered
     const len = fishSize(s.fish, s.kg) * 0.92;
     const y = depthY(s.depth) + Math.sin(g.t * 1.6 + s.phase) * 6;
-    drawFish(ctx, s.fish, s.x, y, len, s.dir, g.t * 7 + s.phase, true, 0.42);
+    drawFish(ctx, s.fish, s.x, y, len, s.dir, g.t * 7 + s.phase, true, 0.34);
     // A hint of colour near the lantern light, so species tease identity.
     if (s.x < 620) drawFish(ctx, s.fish, s.x, y, len, s.dir, g.t * 7 + s.phase, false, 0.22);
   }
