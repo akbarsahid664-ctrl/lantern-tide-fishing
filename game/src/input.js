@@ -44,6 +44,10 @@ export function makeInput(canvas, game) {
   function runAction(action) {
     const [kind, arg] = action.split(':');
     if (kind === 'panel') game.panel = game.panel === arg ? null : arg;
+    else if (kind === 'mute') {
+      setMuted(!isMuted());
+      say(game, isMuted() ? 'Sound off. The lake keeps its own counsel.' : 'Sound on.');
+    } else if (kind === 'cycle-bait') { if (game.phase === 'aim') cycleBait(game); }
     else if (kind === 'spot') changeSpot(game, Number(arg));
     else if (kind === 'sell') sellBasket(game);
     else if (kind === 'bait') buyBait(game, arg);

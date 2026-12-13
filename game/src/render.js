@@ -7,7 +7,7 @@ import { drawSky, drawWater, drawPierAndAngler } from './scene.js';
 import { drawFish, fishSize } from './fish-art.js';
 import {
   drawTopBar, drawSpotTabs, drawMessage, drawHint, drawFightHud,
-  drawPowerMeter, drawCatchCard, drawLogbook, drawShop, drawHelp,
+  drawPowerMeter, drawCatchCard, drawLogbook, drawShop, drawHelp, drawCoach,
 } from './panels.js';
 
 export function render(ctx, g) {
@@ -28,6 +28,7 @@ export function render(ctx, g) {
   if (g.phase === 'landed') drawCatchCard(ctx, g);
   drawMessage(ctx, g);
   drawHint(ctx, g);
+  drawCoach(ctx, g);
   if (g.panel === 'log') drawLogbook(ctx, g);
   if (g.panel === 'shop') drawShop(ctx, g);
   if (g.panel === 'help') drawHelp(ctx, g);

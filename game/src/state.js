@@ -52,6 +52,8 @@ export function newGame(seed) {
     perfectHooks: 0,
     escaped: 0,
     snapped: 0,
+    touch: false,            // set by main.js on coarse-pointer devices
+    shake: 0,                // screen-shake seconds left (surge, snap, land)
   };
   stockShadows(game);
   return game;
@@ -148,9 +150,14 @@ function scheduleBite(g) {
   const kg = g.rng.range(fish.kg[0], fish.kg[1]) * (0.8 + zone * 0.45);
   g.pending = { fish, kg: Math.min(fish.kg[1] * 1.15, kg) };
   // Far, deep, rare water takes patience; shallows answer quickly.
-  g.biteAt = g.t + g.rng.range(2.2, 4.6) + zone * 2.4 + (fish.price > 40 ? 1.6 : 0);
+  // A first-ever cast answers fast, so a new angler hooks a fish
+  // inside their first minute and learns the loop by doing it.
+  const firstCast = g.caught === 0;
+  g.biteAt = g.t + (firstCast
+    ? g.rng.range(1.6, 2.6)
+    : g.rng.range(2.2, 4.6) + zone * 2.4 + (fish.price > 40 ? 1.6 : 0));
   g.nibbleAt = g.t + g.rng.range(0.9, 1.8);
-  g.nibblesLeft = g.rng.int(1, 3);
+  g.nibblesLeft = firstCast ? 1 : g.rng.int(1, 3);
 }
 
 export function pressAction(g) {
@@ -176,8 +183,9 @@ function hookFish(g) {
     fish, kg, size,
     x: g.bobber.x, depth: Math.min(0.92, fish.depth + 0.1),
     dist: g.bobber.zone,           // 1 far .. 0 at the dock
-    stamina: 55 + fish.temper.strength * 65 + kg * 6,
-    maxStamina: 55 + fish.temper.strength * 65 + kg * 6,
+    // The first fish of the day tires sooner: onboarding, not charity.
+    stamina: (55 + fish.temper.strength * 65 + kg * 6) * (g.caught === 0 ? 0.65 : 1),
+    maxStamina: (55 + fish.temper.strength * 65 + kg * 6) * (g.caught === 0 ? 0.65 : 1),
     tension: 34,
     mood: 'rest', moodT: perfect ? 1.6 : 0.9,   // a perfect hook buys a window
     slackT: 0, dir: -1, phase: g.rng.range(0, 6),

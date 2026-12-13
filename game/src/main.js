@@ -12,6 +12,7 @@ const ctx = canvas.getContext('2d');
 
 const params = new URLSearchParams(location.search);
 const game = newGame(seedFromQuery(location.search));
+game.touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const shot = params.get('shot');
 if (shot) applyShot(game, shot);
 

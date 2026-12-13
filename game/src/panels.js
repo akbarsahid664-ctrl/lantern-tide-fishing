@@ -5,6 +5,7 @@
 import { W, H, spotOf, hourOf, baitOf, rodOf, lineOf, basketValue } from './state.js';
 import { SPOTS, HOURS, SPECIES, BAITS, RODS, LINES } from './species.js';
 import { drawFish } from './fish-art.js';
+import { isMuted } from './audio.js';
 
 export const hits = [];
 
@@ -76,7 +77,7 @@ export function drawTopBar(ctx, g) {
   }
 
   // Hour dial: four named hours, the current one lit.
-  const hx = W - 486;
+  const hx = W - 590;
   HOURS.forEach((hour, i) => {
     const lit = i === g.hour;
     ctx.fillStyle = lit ? '#ffd98a' : 'rgba(255,243,218,0.4)';
@@ -88,8 +89,11 @@ export function drawTopBar(ctx, g) {
   ctx.font = '700 16px Georgia, serif';
   ctx.fillText(hourOf(g).name, hx + 128, 37);
 
-  button(ctx, W - 196, 11, 84, 36, 'Logbook L', 'panel:log', { fill: '#7a5230' });
-  button(ctx, W - 102, 11, 84, 36, 'Shop B', 'panel:shop', { fill: '#7a5230' });
+  button(ctx, W - 302, 11, 84, 36, 'Logbook', 'panel:log', { fill: '#7a5230' });
+  button(ctx, W - 210, 11, 84, 36, 'Shop', 'panel:shop', { fill: '#7a5230' });
+  button(ctx, W - 118, 11, 44, 36, '?', 'panel:help', { fill: '#7a5230', font: '700 20px Georgia, serif' });
+  button(ctx, W - 66, 11, 52, 36, isMuted() ? '♪✕' : '♪', 'mute',
+    { fill: isMuted() ? '#9aa5a0' : '#7a5230', font: '700 19px Georgia, serif' });
   ctx.restore();
 }
 
@@ -115,9 +119,10 @@ export function drawSpotTabs(ctx, g) {
   ctx.font = '600 15px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText(
-    `Q ${baitOf(g).name} ×${g.baitBag[g.baitId] ?? 0}  ·  ${rodOf(g).name}  ·  ${lineOf(g).name}  ·  wind ${g.wind < -0.25 ? '←' : g.wind > 0.25 ? '→' : 'calm'}`,
+    `${g.touch ? 'Tap: bait' : 'Q bait'} · ${baitOf(g).name} ×${g.baitBag[g.baitId] ?? 0}  ·  ${rodOf(g).name}  ·  ${lineOf(g).name}  ·  wind ${g.wind < -0.25 ? '←' : g.wind > 0.25 ? '→' : 'calm'}`,
     W - 224, 94,
   );
+  hits.push({ x: W - 430, y: 68, w: 412, h: 40, action: 'cycle-bait' });
   ctx.restore();
 }
 
@@ -135,8 +140,57 @@ export function drawMessage(ctx, g) {
   ctx.restore();
 }
 
+// First-catch coaching: one short instruction per phase until the
+// first fish is in the basket, worded for the device in hand. A new
+// player should cast, strike and land a fish inside a minute.
+export function drawCoach(ctx, g) {
+  if (g.caught > 0 || g.panel) return;
+  const hold = g.touch ? 'Touch & hold anywhere' : 'Hold SPACE or the mouse';
+  const tap = g.touch ? 'TAP anywhere' : 'Press SPACE / click';
+  const steps = {
+    aim: ['STEP 1 · CAST', `${hold} to charge, then let go to throw.`],
+    charging: ['STEP 1 · CAST', 'Let go now to throw — mid power is plenty.'],
+    casting: ['STEP 2 · WAIT', 'Watch the red bobber. Small dips are nibbles — ignore them.'],
+    waiting: ['STEP 2 · WAIT', 'Wait… when the bobber dives under with a bell, strike!'],
+    bite: ['STEP 3 · STRIKE!', `${tap} NOW to hook it!`],
+    fight: ['STEP 4 · REEL BY READING', g.hooked && g.hooked.mood === 'surge'
+      ? 'SURGE (red) — let go! Reeling now snaps the line.'
+      : 'REST (green) — hold to reel it in.'],
+    landed: ['FIRST FISH!', 'That is the whole loop. Sell it in the Shop, chase all 12 species.'],
+  };
+  const step = steps[g.phase];
+  if (!step) return;
+  ctx.save();
+  const pulse = g.phase === 'bite' ? 1 + Math.abs(Math.sin(g.t * 9)) * 0.05 : 1;
+  ctx.translate(W / 2, H - 122);
+  ctx.scale(pulse, pulse);
+  ctx.fillStyle = g.phase === 'bite' ? 'rgba(146,64,14,0.92)' : 'rgba(8,30,40,0.88)';
+  roundRect(ctx, -360, -34, 720, 68, 14);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd98a';
+  ctx.lineWidth = 2;
+  roundRect(ctx, -360, -34, 720, 68, 14);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd98a';
+  ctx.font = '700 15px Georgia, serif';
+  ctx.fillText(step[0], 0, -10);
+  ctx.fillStyle = '#fff8ea';
+  ctx.font = '700 20px Georgia, serif';
+  ctx.fillText(step[1], 0, 18);
+  ctx.restore();
+}
+
 export function drawHint(ctx, g) {
-  const hints = {
+  const hints = g.touch ? {
+    aim: 'Touch & hold to charge · release to cast · tap a spot tab to move',
+    charging: 'Release to throw — far water holds bigger, rarer fish',
+    casting: '…',
+    waiting: 'Wait for the dive. Nibbles are liars.',
+    bite: 'STRIKE! Tap anywhere!',
+    fight: 'Hold to reel in its REST · release through the SURGE',
+    landed: 'Tap to cast again · Shop to sell',
+  } : {
     aim: 'Hold SPACE / mouse to charge · release to cast · 1/2/3 spot · Q bait · L log · B shop · H help',
     charging: 'Release to throw — far water holds bigger, rarer fish',
     casting: '…',
