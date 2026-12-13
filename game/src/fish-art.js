@@ -28,6 +28,12 @@ export function drawFish(ctx, fish, x, y, len, dir = 1, wiggle = 0, shadow = fal
     ctx.fill();
   }
 
+  if (fish.form === 'eel') {
+    drawEel(ctx, fish, len, wiggle, shadow, alpha);
+    ctx.restore();
+    return;
+  }
+
   const body = shadow ? '#0a2e3a' : fish.colors[0];
   const deep = shadow ? '#082632' : fish.colors[1];
   const belly = shadow ? '#0d3542' : fish.belly;
@@ -69,19 +75,46 @@ export function drawFish(ctx, fish, x, y, len, dir = 1, wiggle = 0, shadow = fal
   ctx.quadraticCurveTo(0, -h * 0.3, -len * 0.18, -h * 0.42);
   ctx.fill();
 
-  // Body: a pointed ellipse, snout at +x.
+  // Body outline per form, so silhouettes read at a glance: the pike is
+  // a spear, the carp a round belly, the mudcat broad and flat-headed,
+  // the perch deep-bodied, the sturgeon armoured with a blunt snout.
+  const form = fish.form || 'plain';
+  const snout = form === 'spear' ? 0.62 : form === 'sturgeon' ? 0.56 : form === 'broad' ? 0.46 : 0.52;
+  const back = form === 'deep' ? 0.72 : form === 'round' ? 0.62 : form === 'spear' ? 0.4 : 0.58;
+  const gut = form === 'round' ? 0.74 : form === 'deep' ? 0.66 : form === 'broad' ? 0.44 : 0.58;
   const grad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
   grad.addColorStop(0, deep);
   grad.addColorStop(0.45, body);
   grad.addColorStop(1, belly);
   ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.moveTo(len * 0.52, 0);
-  ctx.quadraticCurveTo(len * 0.28, -h * 0.58, -len * 0.12, -h * 0.5);
+  ctx.moveTo(len * snout, form === 'broad' ? h * 0.08 : 0);
+  ctx.quadraticCurveTo(len * 0.3, -h * back, -len * 0.12, -h * (back - 0.08));
   ctx.quadraticCurveTo(-len * 0.44, -h * 0.34, -len * 0.48, 0);
-  ctx.quadraticCurveTo(-len * 0.44, h * 0.34, -len * 0.12, h * 0.5);
-  ctx.quadraticCurveTo(len * 0.28, h * 0.58, len * 0.52, 0);
+  ctx.quadraticCurveTo(-len * 0.44, h * 0.34, -len * 0.12, h * (gut - 0.08));
+  ctx.quadraticCurveTo(len * 0.28, h * gut, len * snout, form === 'broad' ? h * 0.08 : 0);
   ctx.fill();
+  if (form === 'spear') {
+    // Pike jaw: a long lower bill under the pointed snout.
+    ctx.fillStyle = belly;
+    ctx.beginPath();
+    ctx.moveTo(len * 0.62, h * 0.02);
+    ctx.lineTo(len * 0.34, h * 0.2);
+    ctx.lineTo(len * 0.4, h * 0.3);
+    ctx.quadraticCurveTo(len * 0.54, h * 0.16, len * 0.62, h * 0.02);
+    ctx.fill();
+  }
+  if (form === 'sturgeon') {
+    // Barbels under the blunt snout, scutes already in the pattern.
+    ctx.strokeStyle = belly;
+    ctx.lineWidth = Math.max(1, len * 0.013);
+    for (const dx of [0.44, 0.5]) {
+      ctx.beginPath();
+      ctx.moveTo(len * dx, h * 0.14);
+      ctx.quadraticCurveTo(len * (dx + 0.03), h * 0.34, len * (dx - 0.02), h * 0.46);
+      ctx.stroke();
+    }
+  }
 
   if (!shadow) drawPattern(ctx, fish, len, h);
 
@@ -130,6 +163,79 @@ export function drawFish(ctx, fish, x, y, len, dir = 1, wiggle = 0, shadow = fal
     ctx.fill();
   }
   ctx.restore();
+}
+
+
+// The Moon Eel is not a fish with a tail stuck on: one long ribbon of a
+// body, head barely wider than the rest, a fin fold running along the
+// back and melting into the pointed tail tip. The spine undulates.
+function drawEel(ctx, fish, len, wiggle, shadow, alpha) {
+  if (fish.form === 'eel') {
+    drawEel(ctx, fish, len, wiggle, shadow, alpha);
+    ctx.restore();
+    return;
+  }
+
+  const body = shadow ? '#0a2e3a' : fish.colors[0];
+  const deep = shadow ? '#082632' : fish.colors[1];
+  const belly = shadow ? '#0d3542' : fish.belly;
+  const seg = 26;
+  const spine = [];
+  for (let i = 0; i <= seg; i++) {
+    const t = i / seg;                       // 0 tail tip .. 1 snout
+    const x = -len * 0.62 + t * len * 1.24;
+    const wave = Math.sin(wiggle * 1.6 - t * 5.2) * len * 0.055 * (1.15 - t);
+    // Half-thickness: hair-thin at the tail, swelling gently to the head.
+    const thick = len * (0.012 + 0.085 * Math.pow(t, 1.6)) * (t > 0.92 ? 1 - (t - 0.92) * 4 : 1);
+    spine.push({ x, y: wave, thick });
+  }
+  const outline = (grow) => {
+    ctx.beginPath();
+    spine.forEach((p, i) => {
+      const y = p.y - p.thick - grow * (0.4 + p.thick);
+      if (i === 0) ctx.moveTo(p.x, y); else ctx.lineTo(p.x, y);
+    });
+    [...spine].reverse().forEach((p) => ctx.lineTo(p.x, p.y + p.thick + grow * 0.3 * p.thick));
+    ctx.closePath();
+  };
+  // Fin fold: a translucent fringe hugging the back, tallest mid-body,
+  // running unbroken into the tail tip — no separate tail fin at all.
+  ctx.fillStyle = deep;
+  ctx.globalAlpha = alpha * 0.55;
+  outline(0.85);
+  ctx.fill();
+  ctx.globalAlpha = alpha;
+  // Body ribbon with a moonlit gradient.
+  const grad = ctx.createLinearGradient(0, -len * 0.12, 0, len * 0.12);
+  grad.addColorStop(0, deep);
+  grad.addColorStop(0.5, body);
+  grad.addColorStop(1, belly);
+  ctx.fillStyle = grad;
+  outline(0);
+  ctx.fill();
+  if (!shadow) {
+    // A pale moon stripe along the flank, following the spine.
+    ctx.strokeStyle = 'rgba(240,244,255,0.75)';
+    ctx.lineWidth = Math.max(1.2, len * 0.016);
+    ctx.beginPath();
+    spine.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+    // Small pectoral fin behind the gill, eye near the snout.
+    const head = spine[seg - 3];
+    ctx.fillStyle = deep;
+    ctx.beginPath();
+    ctx.moveTo(head.x, head.y + head.thick * 0.3);
+    ctx.quadraticCurveTo(head.x - len * 0.09, head.y + len * 0.1, head.x - len * 0.13, head.y + head.thick * 0.5);
+    ctx.quadraticCurveTo(head.x - len * 0.05, head.y + head.thick * 0.7, head.x, head.y + head.thick * 0.3);
+    ctx.fill();
+    const eye = spine[seg - 1];
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(eye.x, eye.y - eye.thick * 0.35, Math.max(2, len * 0.028), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#14242a';
+    ctx.beginPath(); ctx.arc(eye.x + 1, eye.y - eye.thick * 0.35, Math.max(1.2, len * 0.016), 0, Math.PI * 2); ctx.fill();
+  }
 }
 
 function drawPattern(ctx, fish, len, h) {
