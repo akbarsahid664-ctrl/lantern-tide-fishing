@@ -60,6 +60,9 @@ export const sfx = {
   hook() { tone(220, 0.12, 'square', 0.06, 440); noiseBurst(0.12, 0.09, 1200); },
   reel() { tone(1900, 0.03, 'square', 0.018); },
   creak() { tone(140, 0.2, 'sawtooth', 0.035, 95); },
+  // Surge warns low and rough; rest answers with a soft green chime.
+  surge() { tone(110, 0.34, 'sawtooth', 0.07, 72); noiseBurst(0.2, 0.05, 500); },
+  rest() { tone(784, 0.14, 'triangle', 0.05); tone(1046, 0.16, 'triangle', 0.04, null, 0.08); },
   splash() { noiseBurst(0.32, 0.13, 900); tone(300, 0.22, 'sine', 0.08, 110); },
   snap() { noiseBurst(0.08, 0.16, 4000); tone(900, 0.2, 'sawtooth', 0.07, 180); },
   coin() { tone(1320, 0.09, 'triangle', 0.1); tone(1760, 0.14, 'triangle', 0.1, null, 0.07); },

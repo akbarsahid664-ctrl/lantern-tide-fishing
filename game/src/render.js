@@ -12,6 +12,12 @@ import {
 
 export function render(ctx, g) {
   ctx.clearRect(0, 0, W, H);
+  // A light screen shake while a surge runs (and on snap / landing).
+  ctx.save();
+  if (g.shake > 0) {
+    const amp = g.shake * 14;
+    ctx.translate(Math.sin(g.t * 61) * amp, Math.cos(g.t * 53) * amp * 0.6);
+  }
   drawSky(ctx, g);
   drawWater(ctx, g);
   drawShadows(ctx, g);
@@ -32,6 +38,7 @@ export function render(ctx, g) {
   if (g.panel === 'log') drawLogbook(ctx, g);
   if (g.panel === 'shop') drawShop(ctx, g);
   if (g.panel === 'help') drawHelp(ctx, g);
+  ctx.restore();
 }
 
 function depthY(depth) {
@@ -98,7 +105,7 @@ function drawLineAndTackle(ctx, g, tip) {
   }
   if (g.hooked) {
     const h = g.hooked;
-    const fy = depthY(h.depth) + Math.sin(g.t * 5 + h.phase) * 7;
+    const fy = depthY(h.depth) + Math.sin(g.t * (h.mood === 'surge' ? 11 : 5) + h.phase) * (h.mood === 'surge' ? 13 : 7);
     const mouth = { x: h.x + h.size * 0.5, y: fy + (h.mood === 'surge' ? 22 : 2) };
     const tensionFrac = Math.min(1, h.tension / lineOf(g).snap);
     const sag = 0.46 * (1 - tensionFrac) + 0.03;
@@ -116,7 +123,7 @@ function drawLineAndTackle(ctx, g, tip) {
     // The fish itself, angled by its mood: head down and away on a surge.
     ctx.save();
     ctx.translate(h.x, fy);
-    const angle = h.mood === 'surge' ? 0.34 : h.mood === 'pull' ? 0.16 : -0.06;
+    const angle = h.mood === 'surge' ? 0.34 + Math.sin(g.t * 12) * 0.09 : h.mood === 'pull' ? 0.16 : -0.06;
     ctx.rotate(angle);
     drawFish(ctx, h.fish, 0, 0, h.size, 1, g.t * (h.mood === 'rest' ? 7 : 13) + h.phase);
     ctx.restore();

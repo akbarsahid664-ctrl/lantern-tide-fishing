@@ -216,7 +216,8 @@ export function updateFight(g, dt, reeling) {
     const roll = g.rng.next();
     h.mood = roll < restChance ? 'rest' : roll < restChance + 0.38 ? 'pull' : 'surge';
     h.moodT = h.mood === 'surge' ? g.rng.range(0.9, 1.7) : g.rng.range(1.1, 2.2);
-    if (h.mood === 'surge') { sfx.creak(); splash(g, h.x, SURFACE, 7); }
+    if (h.mood === 'surge') { sfx.surge(); splash(g, h.x, SURFACE, 12); g.shake = Math.max(g.shake, 0.35); }
+    if (h.mood === 'rest') sfx.rest();
   }
 
   const surgePower = h.fish.temper.surge * (0.55 + h.stamina / h.maxStamina * 0.65);
@@ -264,7 +265,8 @@ function landFish(g) {
   g.landed = { ...entry, fish: h.fish, perfect: h.perfect, isRecord: entry.kg >= rec.bestKg && rec.count > 1 };
   g.hooked = null;
   g.phase = 'landed';
-  splash(g, DOCK_X + 150, SURFACE, 22);
+  g.shake = Math.max(g.shake, 0.25);
+  splash(g, DOCK_X + 150, SURFACE, 30);
   sfx.landed(value >= 40);
   say(g, `${h.fish.name}, ${entry.kg.toFixed(2)} kg — worth ${value} coins. Catch #${g.caught} in the basket.`, 6);
 }
@@ -281,7 +283,8 @@ function loseFish(g, why) {
     sfx.splash();
     say(g, `Slack line — the ${name} shakes the hook loose and is gone.`, 5);
   }
-  splash(g, g.hooked.x, SURFACE, 14);
+  splash(g, g.hooked.x, SURFACE, 18);
+  g.shake = Math.max(g.shake, 0.4);
   g.hooked = null;
   endCast(g);
 }
@@ -370,6 +373,7 @@ export function splash(g, x, y, count) {
 
 export function update(g, dt, input) {
   g.t += dt;
+  if (g.shake > 0) g.shake = Math.max(0, g.shake - dt);
   if (g.messageT > 0) g.messageT -= dt;
 
   for (const s of g.shadows) {
@@ -396,7 +400,8 @@ export function update(g, dt, input) {
     if (b.y >= SURFACE && b.vy > 0) {
       b.y = SURFACE;
       g.phase = 'waiting';
-      splash(g, b.x, SURFACE, 12);
+      splash(g, b.x, SURFACE, 26);
+      g.ripples.push({ x: b.x, y: SURFACE + 4, r: 12, life: 1.2 });
       sfx.plop();
       scheduleBite(g);
       const zoneName = b.zone < 0.33 ? 'the near shelf' : b.zone < 0.7 ? 'open water' : 'the far deep';

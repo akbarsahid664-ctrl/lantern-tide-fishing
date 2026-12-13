@@ -215,14 +215,22 @@ export function drawFightHud(ctx, g) {
   const y = 122;
   const w = 600;
   ctx.save();
-  ctx.fillStyle = 'rgba(8,30,40,0.8)';
-  roundRect(ctx, x - 16, y - 14, w + 32, 104, 14);
+  // The whole HUD takes the mood's colour, pulsing on a surge, so the
+  // state reads from the corner of the eye before any label does.
+  const surgePulse = h.mood === 'surge' ? 0.82 + Math.sin(g.t * 10) * 0.14 : 0.8;
+  ctx.fillStyle = h.mood === 'surge' ? `rgba(96,26,16,${surgePulse})`
+    : h.mood === 'rest' ? 'rgba(14,52,34,0.82)' : 'rgba(8,30,40,0.8)';
+  roundRect(ctx, x - 16, y - 14, w + 32, 128, 14);
   ctx.fill();
+  ctx.strokeStyle = h.mood === 'surge' ? '#ff7a5c' : h.mood === 'rest' ? '#8fe3a8' : 'rgba(255,243,218,0.35)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, x - 16, y - 14, w + 32, 128, 14);
+  ctx.stroke();
 
   const moodText = h.mood === 'surge' ? 'SURGE — ease off!'
     : h.mood === 'pull' ? 'It pulls — short reels'
     : 'REST — reel now!';
-  const moodColor = h.mood === 'surge' ? '#ff7a5c' : h.mood === 'pull' ? '#ffd166' : '#8fe3a8';
+  const moodColor = h.mood === 'surge' ? '#ffb59f' : h.mood === 'pull' ? '#ffd166' : '#8fe3a8';
   ctx.font = '700 23px Georgia, serif';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff3da';
@@ -231,41 +239,67 @@ export function drawFightHud(ctx, g) {
   ctx.fillStyle = moodColor;
   ctx.fillText(moodText, x + w, y + 16);
 
-  // Tension bar with the snap point marked.
+  // Tension bar: labelled, with a hatched danger zone before SNAP.
   const snap = lineOf(g).snap;
   const frac = Math.min(1, h.tension / snap);
+  ctx.font = '700 13px Georgia, serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff3da';
+  ctx.fillText('LINE TENSION — keep it out of the red', x, y + 28);
   ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  roundRect(ctx, x, y + 30, w, 20, 8);
+  roundRect(ctx, x, y + 34, w, 20, 8);
   ctx.fill();
+  ctx.save();
+  roundRect(ctx, x, y + 34, w, 20, 8);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(232,61,46,0.4)';
+  ctx.fillRect(x + w * 0.75, y + 34, w * 0.25, 20);
+  ctx.strokeStyle = 'rgba(255,220,200,0.55)';
+  ctx.lineWidth = 2;
+  for (let hx = x + w * 0.75 - 14; hx < x + w; hx += 12) {
+    ctx.beginPath(); ctx.moveTo(hx, y + 56); ctx.lineTo(hx + 12, y + 32); ctx.stroke();
+  }
+  ctx.restore();
   const grad = ctx.createLinearGradient(x, 0, x + w, 0);
   grad.addColorStop(0, '#7fd08a');
   grad.addColorStop(0.55, '#ffd166');
   grad.addColorStop(0.85, '#ff7a5c');
   grad.addColorStop(1, '#e83d2e');
   ctx.fillStyle = grad;
-  if (frac > 0.01) { roundRect(ctx, x, y + 30, w * frac, 20, 8); ctx.fill(); }
+  if (frac > 0.01) { roundRect(ctx, x, y + 34, w * frac, 20, 8); ctx.fill(); }
   ctx.fillStyle = '#fff';
-  ctx.fillRect(x + w - 3, y + 26, 3, 28);
+  ctx.fillRect(x + w - 3, y + 30, 3, 28);
   ctx.font = '700 13px Georgia, serif';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffb59f';
+  ctx.fillText('⚠ SNAP', x + w, y + 28);
+
+  // Reel-in progress: how much line is back, dock on the left.
+  const progress = Math.min(1, Math.max(0, 1 - h.dist));
+  const tired = Math.round((1 - Math.max(0, h.stamina / h.maxStamina)) * 100);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff3da';
-  ctx.fillText('LINE TENSION', x, y + 68);
+  ctx.fillText('REEL-IN PROGRESS — fish to the dock', x, y + 72);
   ctx.textAlign = 'right';
-  ctx.fillText('SNAP', x + w, y + 68);
+  ctx.fillStyle = '#9fd8ef';
+  ctx.fillText(`fish ${tired}% tired`, x + w, y + 72);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  roundRect(ctx, x, y + 78, w, 16, 7);
+  ctx.fill();
+  ctx.fillStyle = '#6fc3df';
+  if (progress > 0.01) { roundRect(ctx, x, y + 78, w * progress, 16, 7); ctx.fill(); }
+  ctx.font = '700 14px Georgia, serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff8ea';
+  ctx.fillText('⚓ dock', x + 4, y + 108);
+  ctx.textAlign = 'right';
+  ctx.fillText('far deep 🐟', x + w - 2, y + 108);
   if (h.slackT > 0.25) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ff7a5c';
     ctx.font = '700 16px Georgia, serif';
-    ctx.fillText('SLACK — hook working loose!', x + w / 2, y + 68);
+    ctx.fillText('SLACK — hook working loose!', x + w / 2, y + 108);
   }
-
-  // Fish stamina.
-  const stam = Math.max(0, h.stamina / h.maxStamina);
-  ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  roundRect(ctx, x, y + 74, w, 10, 5);
-  ctx.fill();
-  ctx.fillStyle = '#6fc3df';
-  if (stam > 0.01) { roundRect(ctx, x, y + 74, w * stam, 10, 5); ctx.fill(); }
   ctx.restore();
 }
 
