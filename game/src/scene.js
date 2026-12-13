@@ -423,37 +423,70 @@ export function drawWater(ctx, g) {
 
 function drawBed(ctx, g, floorY) {
   const spot = spotOf(g);
-  // Reeds and grass tufts swaying.
-  for (let i = 0; i < 34; i++) {
+  // Grass rooted in the lake floor: every blade starts at floorY,
+  // shorter behind the bottom-centre message strip.
+  for (let i = 0; i < 40; i++) {
     const gx = 330 + ((i * 89) % 920);
-    // Keep the bottom-centre message strip clear of tall grass.
-    if (gx > 130 && gx < 1150 && i % 3 !== 0) continue; // message strip stays clear
-    const gy = Math.min(floorY(gx), H - 86);
+    const gy = floorY(gx) + 3;
+    const inStrip = gx > 350 && gx < 930;
     const sway = Math.sin(g.t * 1.3 + i * 1.9) * 7;
-    const tall = spot.id === 'willow' ? 92 : 56;
+    const tall = (spot.id === 'willow' ? 92 : 56) * (inStrip ? 0.42 : 1);
     ctx.strokeStyle = i % 3 ? 'rgba(74,140,96,0.75)' : 'rgba(52,110,84,0.8)';
     ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(gx, gy);
-    ctx.quadraticCurveTo(gx + sway * 0.4, gy - tall * 0.6, gx + sway, gy - tall - (i % 5) * 9);
-    ctx.stroke();
+    ctx.lineCap = 'round';
+    for (let blade = -1; blade <= 1; blade++) {
+      ctx.beginPath();
+      ctx.moveTo(gx + blade * 4, gy);
+      ctx.quadraticCurveTo(gx + blade * 6 + sway * 0.4, gy - tall * 0.6,
+        gx + blade * 9 + sway, gy - tall - (i % 5) * 8 - Math.abs(blade) * 12);
+      ctx.stroke();
+    }
   }
-  // Rocks, heavier at Stone Deep.
-  const rocks = spot.id === 'stone' ? 9 : 5;
-  for (let i = 0; i < rocks; i++) {
-    // Rocks hug the sides and sit above the message strip.
-    const rx = i % 2 ? 1010 + ((i * 97) % 220) : 400 + ((i * 83) % 240);
-    const ry = Math.min(floorY(rx), H - 104);
-    const rw = 44 + ((i * 37) % 52);
+  // Rocks: a spaced row of distinct shapes sitting on the floor,
+  // each with its own shadow — never a stacked lump.
+  const rockSpots = spot.id === 'stone'
+    ? [[392, 58], [512, 34], [648, 72], [792, 40], [918, 62], [1046, 36], [1168, 80], [1236, 44]]
+    : [[404, 52], [586, 32], [764, 64], [972, 38], [1136, 72], [1240, 40]];
+  rockSpots.forEach(([rx, rw], i) => {
+    const ry = floorY(rx) + 4;
+    const rh = rw * (0.5 + (i % 3) * 0.14);
+    // Shadow pooled on the floor under the rock.
+    ctx.fillStyle = 'rgba(4,20,26,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(rx + rw * 0.16, ry + 2, rw * 1.02, rw * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Faceted body: flat-ish top, sloped sides, varied per rock.
+    const lean = ((i * 37) % 21) - 10;
     ctx.fillStyle = i % 2 ? '#33525c' : '#2a4650';
     ctx.beginPath();
-    ctx.ellipse(rx, ry - rw * 0.16, rw, rw * 0.42, 0, Math.PI, Math.PI * 2);
+    ctx.moveTo(rx - rw, ry);
+    ctx.lineTo(rx - rw * 0.72, ry - rh * 0.72);
+    ctx.lineTo(rx - rw * 0.28 + lean, ry - rh);
+    ctx.lineTo(rx + rw * 0.34 + lean, ry - rh * 0.92);
+    ctx.lineTo(rx + rw * 0.8, ry - rh * 0.5);
+    ctx.lineTo(rx + rw, ry);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    // Lit facet on top, darker facet on the shaded side.
+    ctx.fillStyle = 'rgba(255,255,255,0.13)';
     ctx.beginPath();
-    ctx.ellipse(rx - rw * 0.3, ry - rw * 0.34, rw * 0.4, rw * 0.14, -0.3, 0, Math.PI * 2);
+    ctx.moveTo(rx - rw * 0.72, ry - rh * 0.72);
+    ctx.lineTo(rx - rw * 0.28 + lean, ry - rh);
+    ctx.lineTo(rx + rw * 0.34 + lean, ry - rh * 0.92);
+    ctx.lineTo(rx + rw * 0.1, ry - rh * 0.58);
+    ctx.lineTo(rx - rw * 0.4, ry - rh * 0.52);
+    ctx.closePath();
     ctx.fill();
-  }
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath();
+    ctx.moveTo(rx + rw * 0.34 + lean, ry - rh * 0.92);
+    ctx.lineTo(rx + rw * 0.8, ry - rh * 0.5);
+    ctx.lineTo(rx + rw, ry);
+    ctx.lineTo(rx + rw * 0.3, ry);
+    ctx.lineTo(rx + rw * 0.1, ry - rh * 0.58);
+    ctx.closePath();
+    ctx.fill();
+  });
   // Lily pads near the shallows edge.
   if (spot.id !== 'stone') {
     for (let i = 0; i < 6; i++) {
