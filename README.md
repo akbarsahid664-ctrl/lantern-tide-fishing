@@ -12,13 +12,43 @@ reeling in its rest windows and easing off its surges. The basket fills,
 the logbook remembers twelve species, and the pier shop turns the day's
 catch into better rods, stronger line and stranger bait.
 
-## Play
+## Play in 30 seconds
 
-Open `game/index.html` through any static server, or:
+1. **Hold** SPACE, the mouse, or your finger anywhere — a power meter
+   fills. **Let go** to cast. Mid power is plenty for a first fish.
+2. **Watch the bobber.** Small dips are nibbles, ignore them. When it
+   dives under with a bell and a **!**, tap fast to strike.
+3. **Reel by reading.** Hold to reel while the fish **RESTS** (green
+   HUD, soft chime). Let go through its **SURGE** (red HUD, screen
+   shake) or the line snaps in the hatched danger zone. Never let the
+   line go slack while it pulls.
+4. The catch lands in your **basket**. Sell it in the **Shop** for
+   coins, buy bait, rods and line, and fill the **Logbook** — all 12
+   species, each with its spot, hour and bait hint.
+
+On-screen coaching walks a new player through the first catch; every
+action also works by touch (spot tabs, bait readout, Logbook / Shop /
+help / mute buttons), and portrait phones get a turn-sideways nudge.
+
+## Run it (demo)
+
+No build step, no network requests, no asset files. Clone and serve:
 
 ```sh
+git clone https://github.com/akbarsahid664-ctrl/lantern-tide-fishing
+cd lantern-tide-fishing
 node serve.ts   # http://localhost:8080/
 ```
+
+Any static file server over `game/` works the same. Competition page:
+https://make.fun/c/best-fishing-game-20261213-1200
+
+![Mid-fight: a thorn pike surging at dusk](screenshots/1-cover.jpg)
+![The bite: bobber diving at dawn](screenshots/2-bite.jpg)
+![The pier shop: sell the basket, buy the edge](screenshots/3-shop.jpg)
+![Landed: the moon eel at the lantern pier](screenshots/4-landed.jpg)
+
+## Controls in full
 
 - **Hold SPACE / mouse** to charge a cast, **release** to throw. Far
   water holds bigger, rarer fish; wind drifts the bobber.
