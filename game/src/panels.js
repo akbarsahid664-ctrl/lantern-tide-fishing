@@ -427,16 +427,20 @@ export function drawShop(ctx, g) {
   ctx.font = '700 19px Georgia, serif';
   ctx.fillStyle = '#2e6f73';
   ctx.fillText(`Coins ${g.coins} · basket ${g.basket.length} fish worth ${basketValue(g)}c · day worth ${g.dayValue + basketValue(g)}c`,
-    282, 140);
-  button(ctx, 282, 150, 716, 40, g.basket.length
+    282, 132);
+  ctx.font = 'italic 600 14px Georgia, serif';
+  ctx.fillStyle = '#6d5230';
+  ctx.fillText('Coins = money in hand to spend · Basket = fish caught, not sold yet · Day worth = all you have earned today',
+    282, 154);
+  button(ctx, 282, 164, 716, 40, g.basket.length
     ? `SELL THE BASKET — ${basketValue(g)} coins`
     : 'Basket empty — catch something first', 'sell',
   { fill: g.basket.length ? '#c9852e' : '#9aa5a0', font: '700 19px Georgia, serif' });
 
-  let y = 216;
+  let y = 230;
   ctx.fillStyle = '#4a3421';
   ctx.font = '700 18px Georgia, serif';
-  ctx.fillText('BAIT (consumable ×5, spinner reusable)', 282, y);
+  ctx.fillText('BAIT — button shows how many you get and the price', 282, y);
   y += 4;
   for (const bait of BAITS) {
     y += 38;
@@ -446,8 +450,9 @@ export function drawShop(ctx, g) {
     ctx.font = 'italic 600 14px Georgia, serif';
     ctx.fillStyle = '#6d5230';
     ctx.fillText(bait.blurb, 470, y);
-    button(ctx, 900, y - 24, 98, 34, `${bait.price}c`, `bait:${bait.id}`,
-      { disabled: g.coins < bait.price });
+    button(ctx, 888, y - 24, 110, 34,
+      bait.id === 'spinner' ? `+1 lure · ${bait.price}c` : `+5 · ${bait.price}c`,
+      `bait:${bait.id}`, { disabled: g.coins < bait.price });
   }
 
   y += 34;
